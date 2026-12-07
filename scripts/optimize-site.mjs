@@ -1013,6 +1013,7 @@ async function processWordPressPosts() {
   const posts = await fetchAllWordPressPosts();
   if (posts.length === 0) return [];
 
+  const todayStr = new Date().toISOString().slice(0, 10);
   const cacheData = JSON.stringify({ timestamp: Date.now(), posts }, null, 2);
   for (const targetDir of [path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
     fs.mkdirSync(targetDir, { recursive: true });
@@ -1033,8 +1034,8 @@ async function processWordPressPosts() {
       continue;
     }
 
-    let pathname = u.pathname;
-    let rel = pathname.replace(/^\/+|\/+$/g, '');
+    const pathname = u.pathname;
+    const rel = pathname.replace(/^\/+|\/+$/g, '');
     if (!rel) continue;
 
     const outHtmlFile = rel.endsWith('.html') ? rel : `${rel}.html`;
@@ -1051,48 +1052,107 @@ async function processWordPressPosts() {
     let categoria = 'Passivhaus';
     try {
       const cats = post._embedded?.['wp:term']?.[0];
-      if (cats && cats.length > 0) categoria = cats[0].name;
+      if (cats && cats.length > 0 && cats[0].name) categoria = stripHtml(cats[0].name);
     } catch {}
 
     let autor = 'Equipo Técnico Medgón';
     try {
       const a = post._embedded?.['author']?.[0];
-      if (a && a.name) autor = a.name;
+      if (a && a.name) autor = stripHtml(a.name);
     } catch {}
 
-    let imgUrl = '';
+    let featuredImgUrl = '';
     try {
       const media = post._embedded?.['wp:featuredmedia']?.[0];
-      imgUrl = media?.source_url || media?.media_details?.sizes?.large?.source_url || '';
+      featuredImgUrl = media?.source_url || media?.media_details?.sizes?.large?.source_url || '';
     } catch {}
-    if (!imgUrl) {
-      imgUrl = `${ASSETS_BASE_URL}/assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp`;
-    }
+    const ogImgUrl = featuredImgUrl || `${ASSETS_BASE_URL}/assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp`;
 
     let postHtml = basePostHtml;
 
-    postHtml = postHtml.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title>${escapeAttr(cleanTitle)} · Medgón Passivhaus</title>`);
-    postHtml = postHtml.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeAttr(cleanExcerpt)}">`);
-    postHtml = postHtml.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${post.link}">`);
-    postHtml = postHtml.replace(/<meta\s+property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${post.link}">`);
-    postHtml = postHtml.replace(/<meta\s+property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${escapeAttr(cleanTitle)} · Medgón Passivhaus">`);
-    postHtml = postHtml.replace(/<meta\s+property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${escapeAttr(cleanExcerpt)}">`);
-    postHtml = postHtml.replace(/<meta\s+property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${imgUrl}">`);
+    // SEO On-Page completo en <head>
+    postHtml = postHtml.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, `<title>${escapeAttr(cleanTitle)} · Medgón Passivhaus</title>`);
+    postHtml = postHtml.replace(/<meta\b[^>]*name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeAttr(cleanExcerpt)}">`);
+    postHtml = postHtml.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escapeAttr(post.link)}">`);
+    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${escapeAttr(post.link)}">`);
+    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${escapeAttr(cleanTitle)} · Medgón Passivhaus">`);
+    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${escapeAttr(cleanExcerpt)}">`);
+    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${escapeAttr(ogImgUrl)}">`);
+    postHtml = postHtml.replace(/<meta\b[^>]*name=["']twitter:title["'][^>]*>/i, `<meta name="twitter:title" content="${escapeAttr(cleanTitle)} · Medgón Passivhaus">`);
+    postHtml = postHtml.replace(/<meta\b[^>]*name=["']twitter:description["'][^>]*>/i, `<meta name="twitter:description" content="${escapeAttr(cleanExcerpt)}">`);
+    postHtml = postHtml.replace(/<meta\b[^>]*name=["']twitter:image["'][^>]*>/i, `<meta name="twitter:image" content="${escapeAttr(ogImgUrl)}">`);
 
-    postHtml = postHtml.replace(/id="post-title"[^>]*>[\s\S]*?<\/h1>/i, `id="post-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#16181B] tracking-tight leading-tight font-display">${rawTitle}</h1>`);
-    postHtml = postHtml.replace(/id="post-date"[^>]*>[\s\S]*?<\/time>/i, `id="post-date" class="text-slate-500 font-medium">${dateFormatted}</time>`);
-    postHtml = postHtml.replace(/id="post-reading-time"[^>]*>[\s\S]*?<\/span>/i, `id="post-reading-time" class="text-slate-500 font-medium">Lectura: ${readingTime} min</span>`);
-    postHtml = postHtml.replace(/id="post-category-badge"[^>]*>[\s\S]*?<\/span>/i, `id="post-category-badge" class="px-3 py-1 bg-white border border-slate-200/80 rounded-full text-xs font-bold text-[#23bd00] uppercase tracking-wider">${categoria}</span>`);
-    postHtml = postHtml.replace(/id="post-author"[^>]*>[\s\S]*?<\/p>/i, `id="post-author" class="text-xs sm:text-sm font-bold text-[#16181B]">${autor}</p>`);
+    // Enlace de retorno 'Volver a todos los artículos' apuntando a /blog
+    postHtml = postHtml.replace(
+      /<a\b([^>]*)\bhref=["']blog\.html["']([^>]*)>((?:(?!<\/a>)[\s\S])*?Volver a todos los artículos(?:(?!<\/a>)[\s\S])*?)<\/a>/i,
+      '<a$1href="/blog"$2>$3</a>'
+    );
+    postHtml = postHtml.replace(
+      /(<span\b[^>]*id=["']breadcrumb-category["'][^>]*>)[\s\S]*?(<\/span>)/i,
+      `$1${escapeAttr(categoria)}$2`
+    );
 
-    if (imgUrl) {
-      postHtml = postHtml.replace(/<div id="post-media-wrapper" class="hidden">([\s\S]*?)<\/div>/i, `<div id="post-media-wrapper" class="rounded-3xl overflow-hidden bg-slate-100 border border-slate-200 shadow-lg"><img id="post-featured-image" src="${imgUrl}" alt="${escapeAttr(cleanTitle)}" class="w-full h-auto max-h-[500px] object-cover" width="1280" height="720" fetchpriority="high" decoding="async"></div>`);
+    // Eliminar por completo el skeleton de carga y el bloque de error (#post-error-state)
+    postHtml = postHtml.replace(
+      /\s*<!--\s*Estado:\s*Cargando\s*\(Skeleton\)\s*-->[\s\S]*?(?=<!--\s*Estado:\s*Error)/i,
+      '\n'
+    );
+    postHtml = postHtml.replace(
+      /\s*<!--\s*Estado:\s*Error\s*\/\s*No encontrado\s*-->[\s\S]*?(?=<!--\s*Estado:\s*Artículo Cargado)/i,
+      '\n'
+    );
+    // Fallback por si cambian los comentarios HTML: eliminar #post-loading-state y #post-error-state por estructura
+    postHtml = postHtml.replace(
+      /<div\b[^>]*id=["']post-error-state["'][^>]*>[\s\S]*?<\/a>\s*<\/div>/i,
+      ''
+    );
+
+    // Mostrar directamente el artículo pre-renderizado sin clase hidden
+    postHtml = postHtml.replace(
+      /(<article\b[^>]*id=["']post-content-container["'][^>]*class=["'])[^"']*hidden\s*/i,
+      '$1'
+    );
+
+    postHtml = postHtml.replace(
+      /id=["']post-title["'][^>]*>[\s\S]*?<\/h1>/i,
+      `id="post-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#16181B] tracking-tight leading-tight font-display">${rawTitle}</h1>`
+    );
+    postHtml = postHtml.replace(
+      /id=["']post-date["'][^>]*>[\s\S]*?<\/time>/i,
+      `id="post-date" class="text-slate-500 font-medium">${escapeAttr(dateFormatted)}</time>`
+    );
+    postHtml = postHtml.replace(
+      /id=["']post-reading-time["'][^>]*>[\s\S]*?<\/span>/i,
+      `id="post-reading-time" class="text-slate-500 font-medium">Lectura: ${readingTime} min</span>`
+    );
+    postHtml = postHtml.replace(
+      /id=["']post-author["'][^>]*>[\s\S]*?<\/p>/i,
+      `id="post-author" class="text-xs sm:text-sm font-bold text-[#16181B]">${escapeAttr(autor)}</p>`
+    );
+
+    // Imagen destacada (_embedded['wp:featuredmedia'][0].source_url)
+    if (featuredImgUrl) {
+      postHtml = postHtml.replace(
+        /<div\b[^>]*id=["']post-media-wrapper["'][^>]*>[\s\S]*?<\/div>/i,
+        `<div id="post-media-wrapper" class="relative rounded-3xl overflow-hidden shadow-lg bg-slate-100 w-full border border-slate-200/60"><img id="post-featured-image" src="${escapeAttr(featuredImgUrl)}" alt="${escapeAttr(cleanTitle)}" class="w-full h-auto max-h-[640px] object-cover object-top rounded-3xl" width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" /></div>`
+      );
+    } else {
+      postHtml = postHtml.replace(
+        /<div\b[^>]*id=["']post-media-wrapper["'][^>]*>[\s\S]*?<\/div>/i,
+        ''
+      );
     }
 
-    postHtml = postHtml.replace(/<div id="post-body-content"[\s\S]*?<\/div>/i, `<div id="post-body-content" class="wp-article-content space-y-6 text-[#2C313A] text-lg leading-relaxed">${post.content?.rendered || ''}</div>`);
+    postHtml = postHtml.replace(
+      /<div\b[^>]*id=["']post-body-content["'][^>]*>[\s\S]*?<\/div>/i,
+      `<div id="post-body-content" class="wp-article-content">${post.content?.rendered || ''}</div>`
+    );
 
-    postHtml = postHtml.replace(/id="post-loading-state"[^>]*class="space-y-6 animate-pulse"/i, 'id="post-loading-state" class="space-y-6 animate-pulse hidden"');
-    postHtml = postHtml.replace(/id="post-content-container"[^>]*class="hidden space-y-8"/i, 'id="post-content-container" class="space-y-8"');
+    // Eliminar el script de carga dinámica por ?slug= manteniendo barra de lectura y compartir
+    postHtml = postHtml.replace(
+      /\/\/\s*4\.\s*Formatear Fecha en Español[\s\S]*?(?=<\/script>)/i,
+      ''
+    );
 
     const articleLd = {
       '@context': 'https://schema.org',
@@ -1103,7 +1163,7 @@ async function processWordPressPosts() {
           '@id': `${post.link}#article`,
           headline: cleanTitle,
           description: cleanExcerpt,
-          image: imgUrl,
+          image: ogImgUrl,
           datePublished: post.date,
           dateModified: post.modified || post.date,
           author: {
@@ -1138,7 +1198,7 @@ async function processWordPressPosts() {
 
     postSitemapEntries.push({
       loc: post.link,
-      lastmod: (post.modified || post.date || today).slice(0, 10),
+      lastmod: (post.modified || post.date || todayStr).slice(0, 10),
       changefreq: 'monthly',
       priority: '0.75',
     });
