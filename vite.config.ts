@@ -91,13 +91,39 @@ const serveStaticAssetsPlugin = (): any => ({
   },
 });
 
-// Plugin to compress static JS, CSS, HTML, SVG, JSON, XML, and TXT assets in production build (.gz and .br)
+// Plugin to sync pre-rendered WordPress posts from app/ (including app/blog/) into dist/
+// and compress static JS, CSS, HTML, SVG, JSON, XML, and TXT assets in production build (.gz and .br)
 const compressStaticAssetsPlugin = (): any => ({
   name: 'compress-static-assets',
   apply: 'build',
   closeBundle() {
     const distDir = path.resolve(__dirname, 'dist');
+    const appDir = path.resolve(__dirname, 'app');
     if (!fs.existsSync(distDir)) return;
+
+    if (fs.existsSync(appDir)) {
+      const rootHtmlSet = new Set(htmlFiles);
+      const skipTopDirs = new Set(['assets', 'css', 'js']);
+
+      const syncPrerenderedHtml = (srcDir: string, relDir = '') => {
+        for (const entry of fs.readdirSync(srcDir, {withFileTypes: true})) {
+          const relPath = relDir ? path.join(relDir, entry.name) : entry.name;
+          const srcPath = path.join(srcDir, entry.name);
+          if (entry.isDirectory()) {
+            if (!relDir && skipTopDirs.has(entry.name)) continue;
+            syncPrerenderedHtml(srcPath, relPath);
+          } else if (entry.name.endsWith('.html')) {
+            if (!relDir && rootHtmlSet.has(entry.name)) continue;
+            const destPath = path.join(distDir, relPath);
+            fs.mkdirSync(path.dirname(destPath), {recursive: true});
+            fs.copyFileSync(srcPath, destPath);
+          }
+        }
+      };
+
+      syncPrerenderedHtml(appDir);
+    }
+
     const compressibleExts = new Set(['.js', '.css', '.html', '.svg', '.json', '.xml', '.txt']);
 
     const walk = (dir: string) => {

@@ -4,13 +4,20 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-medgon-hostinger
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     name: Compilar Vite y subir a /app
     runs-on: ubuntu-24.04
     steps:
-      - name: 1. Obtener código del commit
+      - name: 1. Obtener código del repositorio
         uses: actions/checkout@v5
 
       - name: 2. Preparar Node.js
@@ -18,11 +25,12 @@ jobs:
         with:
           node-version: '22'
 
-      - name: 3. Instalar dependencias y compilar web (Vite)
+      - name: 3. Instalar dependencias, descargar posts de WordPress y compilar web (Vite)
         run: |
           npm install --legacy-peer-deps
           npm run build
-          mkdir -p dist/blog && cp -rn app/blog/* dist/blog/
+          test -d dist/blog || { echo "Error: dist/blog/ no fue generado"; exit 1; }
+          echo "Artículos HTML generados en dist/blog/: $(find dist/blog -maxdepth 1 -name '*.html' | wc -l)"
 
       - name: 4. Subir carpeta compilada (dist/) a Hostinger por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
