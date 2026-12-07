@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build:css": "node scripts/build-css.mjs",
-    "build": "node scripts/build-css.mjs && vite build",
+    "build": "node scripts/build-css.mjs && node scripts/optimize-site.mjs && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"

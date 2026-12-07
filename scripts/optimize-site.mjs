@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 const rootDir = process.cwd();
 const SITE_URL = 'https://www.medgon.com';
@@ -109,6 +110,18 @@ const MODEL_SPECS = {
     image: `${ASSETS_BASE_URL}/assets/imagenes/mg87/castilian_wheat_house.webp`,
     desc: 'Vivienda unifamiliar Passivhaus de 87 m² construidos (74,5 m² útiles) en una planta con 2-3 dormitorios, estructura en madera técnica industrializada y precio cerrado.',
   },
+  89: {
+    code: 'MG 89',
+    builtM2: 89,
+    usefulM2: 74.82,
+    floors: 1,
+    rooms: '2',
+    baths: '2',
+    lowPrice: 160200,
+    highPrice: 178000,
+    image: `${ASSETS_BASE_URL}/assets/imagenes/mg89/mg89-exterior-porche.webp`,
+    desc: 'MG89 de Medgón: 89,01 m² construidos, 74,82 m² útiles, 2 dormitorios y 2 baños con estructura Passivhaus.',
+  },
   100: {
     code: 'MG 100',
     builtM2: 100,
@@ -144,6 +157,18 @@ const MODEL_SPECS = {
     highPrice: 256000,
     image: `${ASSETS_BASE_URL}/assets/imagenes/mg128/boho_autumn_exterior.webp`,
     desc: 'Modelo de referencia Medgón MG 128 de 128 m² en madera técnica con patio bioclimático, 3-4 dormitorios y certificación Passivhaus Classic.',
+  },
+  130: {
+    code: 'MG 130',
+    builtM2: 130,
+    usefulM2: 110.86,
+    floors: 1,
+    rooms: '3',
+    baths: '2',
+    lowPrice: 234000,
+    highPrice: 260000,
+    image: `${ASSETS_BASE_URL}/assets/imagenes/mg130/mg130-exterior-principal.webp`,
+    desc: 'MG130 de Medgón: 130 m² construidos, 110,86 m² útiles, 3 dormitorios, 2 baños y vestidor Passivhaus.',
   },
   148: {
     code: 'MG 148',
@@ -941,47 +966,232 @@ ${ldScripts}
   return seo;
 }
 
-const rootHtmlFiles = fs
-  .readdirSync(rootDir)
-  .filter((f) => f.endsWith('.html'))
-  .sort();
-
-const sitemapEntries = [];
-
-for (const file of rootHtmlFiles) {
-  const seoRoot = optimizeHtmlFile(path.join(rootDir, file), file);
-  const appFile = path.join(rootDir, 'app', file);
-  if (fs.existsSync(appFile)) {
-    optimizeHtmlFile(appFile, file);
+async function fetchAllWordPressPosts() {
+  let allPosts = [];
+  let page = 1;
+  let totalPages = 1;
+  try {
+    while (page <= totalPages) {
+      const url = `https://medgon.com/wp-json/wp/v2/posts?per_page=100&page=${page}&_embed`;
+      const res = await fetch(url);
+      if (!res.ok) break;
+      const totalHeader = res.headers.get('x-wp-totalpages');
+      if (totalHeader) totalPages = parseInt(totalHeader, 10) || totalPages;
+      const posts = await res.json();
+      if (!Array.isArray(posts) || posts.length === 0) break;
+      allPosts.push(...posts);
+      if (page >= totalPages) break;
+      page++;
+    }
+  } catch (err) {
+    console.warn('[optimize-site] Aviso: No se pudieron descargar posts de WordPress:', err);
   }
-  if (seoRoot.inSitemap) {
-    sitemapEntries.push({
-      loc: seoRoot.canonical,
-      changefreq: seoRoot.changefreq || 'monthly',
-      priority: seoRoot.priority || '0.7',
-    });
+  return allPosts;
+}
+
+function stripHtml(html) {
+  return String(html || '').replace(/<[^>]*>/g, '').trim().replace(/\s+/g, ' ');
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  try {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  } catch {
+    return dateStr;
   }
 }
 
-sitemapEntries.sort((a, b) => parseFloat(b.priority) - parseFloat(a.priority));
+function getReadingTime(html) {
+  const text = stripHtml(html);
+  const words = text.split(/\s+/).length;
+  return Math.max(1, Math.ceil(words / 200));
+}
 
-const today = new Date().toISOString().slice(0, 10);
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+async function processWordPressPosts() {
+  const posts = await fetchAllWordPressPosts();
+  if (posts.length === 0) return [];
+
+  const cacheData = JSON.stringify({ timestamp: Date.now(), posts }, null, 2);
+  for (const targetDir of [path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
+    fs.mkdirSync(targetDir, { recursive: true });
+    fs.writeFileSync(path.join(targetDir, 'posts-home-cache.json'), cacheData, 'utf8');
+  }
+
+  const postTemplatePath = path.join(rootDir, 'post.html');
+  const basePostHtml = fs.existsSync(postTemplatePath) ? fs.readFileSync(postTemplatePath, 'utf8') : '';
+
+  const postSitemapEntries = [];
+
+  for (const post of posts) {
+    if (!post.link) continue;
+    let u;
+    try {
+      u = new URL(post.link);
+    } catch {
+      continue;
+    }
+
+    let pathname = u.pathname;
+    let rel = pathname.replace(/^\/+|\/+$/g, '');
+    if (!rel) continue;
+
+    const outHtmlFile = rel.endsWith('.html') ? rel : `${rel}.html`;
+    const appOutPath = path.join(rootDir, 'app', outHtmlFile);
+    fs.mkdirSync(path.dirname(appOutPath), { recursive: true });
+
+    const rawTitle = post.title?.rendered || 'Artículo';
+    const cleanTitle = stripHtml(rawTitle);
+    const rawExcerpt = post.excerpt?.rendered || post.content?.rendered || '';
+    const cleanExcerpt = stripHtml(rawExcerpt).slice(0, 160) || cleanTitle;
+    const dateFormatted = formatDate(post.date);
+    const readingTime = getReadingTime(post.content?.rendered);
+
+    let categoria = 'Passivhaus';
+    try {
+      const cats = post._embedded?.['wp:term']?.[0];
+      if (cats && cats.length > 0) categoria = cats[0].name;
+    } catch {}
+
+    let autor = 'Equipo Técnico Medgón';
+    try {
+      const a = post._embedded?.['author']?.[0];
+      if (a && a.name) autor = a.name;
+    } catch {}
+
+    let imgUrl = '';
+    try {
+      const media = post._embedded?.['wp:featuredmedia']?.[0];
+      imgUrl = media?.source_url || media?.media_details?.sizes?.large?.source_url || '';
+    } catch {}
+    if (!imgUrl) {
+      imgUrl = `${ASSETS_BASE_URL}/assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp`;
+    }
+
+    let postHtml = basePostHtml;
+
+    postHtml = postHtml.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title>${escapeAttr(cleanTitle)} · Medgón Passivhaus</title>`);
+    postHtml = postHtml.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeAttr(cleanExcerpt)}">`);
+    postHtml = postHtml.replace(/<link\s+rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${post.link}">`);
+    postHtml = postHtml.replace(/<meta\s+property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${post.link}">`);
+    postHtml = postHtml.replace(/<meta\s+property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${escapeAttr(cleanTitle)} · Medgón Passivhaus">`);
+    postHtml = postHtml.replace(/<meta\s+property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${escapeAttr(cleanExcerpt)}">`);
+    postHtml = postHtml.replace(/<meta\s+property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${imgUrl}">`);
+
+    postHtml = postHtml.replace(/id="post-title"[^>]*>[\s\S]*?<\/h1>/i, `id="post-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#16181B] tracking-tight leading-tight font-display">${rawTitle}</h1>`);
+    postHtml = postHtml.replace(/id="post-date"[^>]*>[\s\S]*?<\/time>/i, `id="post-date" class="text-slate-500 font-medium">${dateFormatted}</time>`);
+    postHtml = postHtml.replace(/id="post-reading-time"[^>]*>[\s\S]*?<\/span>/i, `id="post-reading-time" class="text-slate-500 font-medium">Lectura: ${readingTime} min</span>`);
+    postHtml = postHtml.replace(/id="post-category-badge"[^>]*>[\s\S]*?<\/span>/i, `id="post-category-badge" class="px-3 py-1 bg-white border border-slate-200/80 rounded-full text-xs font-bold text-[#23bd00] uppercase tracking-wider">${categoria}</span>`);
+    postHtml = postHtml.replace(/id="post-author"[^>]*>[\s\S]*?<\/p>/i, `id="post-author" class="text-xs sm:text-sm font-bold text-[#16181B]">${autor}</p>`);
+
+    if (imgUrl) {
+      postHtml = postHtml.replace(/<div id="post-media-wrapper" class="hidden">([\s\S]*?)<\/div>/i, `<div id="post-media-wrapper" class="rounded-3xl overflow-hidden bg-slate-100 border border-slate-200 shadow-lg"><img id="post-featured-image" src="${imgUrl}" alt="${escapeAttr(cleanTitle)}" class="w-full h-auto max-h-[500px] object-cover" width="1280" height="720" fetchpriority="high" decoding="async"></div>`);
+    }
+
+    postHtml = postHtml.replace(/<div id="post-body-content"[\s\S]*?<\/div>/i, `<div id="post-body-content" class="wp-article-content space-y-6 text-[#2C313A] text-lg leading-relaxed">${post.content?.rendered || ''}</div>`);
+
+    postHtml = postHtml.replace(/id="post-loading-state"[^>]*class="space-y-6 animate-pulse"/i, 'id="post-loading-state" class="space-y-6 animate-pulse hidden"');
+    postHtml = postHtml.replace(/id="post-content-container"[^>]*class="hidden space-y-8"/i, 'id="post-content-container" class="space-y-8"');
+
+    const articleLd = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        ORG_ENTITY,
+        {
+          '@type': 'Article',
+          '@id': `${post.link}#article`,
+          headline: cleanTitle,
+          description: cleanExcerpt,
+          image: imgUrl,
+          datePublished: post.date,
+          dateModified: post.modified || post.date,
+          author: {
+            '@type': 'Person',
+            name: autor,
+          },
+          publisher: { '@id': `${SITE_URL}/#organization` },
+          mainEntityOfPage: post.link,
+        },
+      ],
+    };
+
+    postHtml = postHtml.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, `<script type="application/ld+json">\n${JSON.stringify(articleLd, null, 2)}\n  </script>`);
+
+    fs.writeFileSync(appOutPath, postHtml, 'utf8');
+
+    const htmlContentBuf = Buffer.from(postHtml, 'utf8');
+    if (htmlContentBuf.length >= 1024) {
+      fs.writeFileSync(`${appOutPath}.gz`, zlib.gzipSync(htmlContentBuf, { level: 9 }));
+      fs.writeFileSync(`${appOutPath}.br`, zlib.brotliCompressSync(htmlContentBuf));
+    }
+
+    const distOutPath = path.join(rootDir, 'dist', outHtmlFile);
+    if (fs.existsSync(path.dirname(distOutPath)) || fs.existsSync(path.resolve(rootDir, 'dist'))) {
+      fs.mkdirSync(path.dirname(distOutPath), { recursive: true });
+      fs.writeFileSync(distOutPath, postHtml, 'utf8');
+      if (htmlContentBuf.length >= 1024) {
+        fs.writeFileSync(`${distOutPath}.gz`, zlib.gzipSync(htmlContentBuf, { level: 9 }));
+        fs.writeFileSync(`${distOutPath}.br`, zlib.brotliCompressSync(htmlContentBuf));
+      }
+    }
+
+    postSitemapEntries.push({
+      loc: post.link,
+      lastmod: (post.modified || post.date || today).slice(0, 10),
+      changefreq: 'monthly',
+      priority: '0.75',
+    });
+  }
+
+  return postSitemapEntries;
+}
+
+async function main() {
+  const rootHtmlFiles = fs
+    .readdirSync(rootDir)
+    .filter((f) => f.endsWith('.html'))
+    .sort();
+
+  const sitemapEntries = [];
+
+  for (const file of rootHtmlFiles) {
+    const seoRoot = optimizeHtmlFile(path.join(rootDir, file), file);
+    const appFile = path.join(rootDir, 'app', file);
+    if (fs.existsSync(appFile)) {
+      optimizeHtmlFile(appFile, file);
+    }
+    if (seoRoot.inSitemap) {
+      sitemapEntries.push({
+        loc: seoRoot.canonical,
+        changefreq: seoRoot.changefreq || 'monthly',
+        priority: seoRoot.priority || '0.7',
+      });
+    }
+  }
+
+  const wpPostEntries = await processWordPressPosts();
+  sitemapEntries.push(...wpPostEntries);
+
+  sitemapEntries.sort((a, b) => parseFloat(b.priority) - parseFloat(a.priority));
+
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapEntries
-  .map(
-    (entry) => `  <url>
+    .map(
+      (entry) => `  <url>
     <loc>${entry.loc}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${entry.lastmod || today}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>
   </url>`
-  )
-  .join('\n')}
+    )
+    .join('\n')}
 </urlset>
 `;
 
-const robotsTxt = `# Medgón Passivhaus S.L. · Configuración de rastreo SEO
+  const robotsTxt = `# Medgón Passivhaus S.L. · Configuración de rastreo SEO
 User-agent: *
 Allow: /
 
@@ -997,7 +1207,7 @@ Host: ${SITE_URL}
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
-const llmsTxt = `# Medgón Passivhaus S.L.
+  const llmsTxt = `# Medgón Passivhaus S.L.
 
 > Fabricante líder en España de viviendas Passivhaus industrializadas de estructura de madera técnica con precio y plazo cerrados, desde Carrión de los Condes (Palencia).
 
@@ -1062,13 +1272,19 @@ Medgón Passivhaus S.L. diseña, fabrica mediante control numérico CNC e instal
 - **Web oficial**: ${SITE_URL}
 `;
 
-// Guardar robots.txt, sitemap.xml y llms.txt en raíz, /public/ y /app/
-for (const targetDir of [rootDir, path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
-  fs.writeFileSync(path.join(targetDir, 'sitemap.xml'), sitemapXml, 'utf8');
-  fs.writeFileSync(path.join(targetDir, 'robots.txt'), robotsTxt, 'utf8');
-  fs.writeFileSync(path.join(targetDir, 'llms.txt'), llmsTxt, 'utf8');
+  for (const targetDir of [rootDir, path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
+    fs.writeFileSync(path.join(targetDir, 'sitemap.xml'), sitemapXml, 'utf8');
+    fs.writeFileSync(path.join(targetDir, 'robots.txt'), robotsTxt, 'utf8');
+    fs.writeFileSync(path.join(targetDir, 'llms.txt'), llmsTxt, 'utf8');
+  }
+
+  console.log(
+    `[optimize-site] Actualizados ${rootHtmlFiles.length} HTML en raíz y /app/. Generados ${wpPostEntries.length} artículos pre-renderizados, robots.txt, sitemap.xml (${sitemapEntries.length} URLs) y llms.txt en raíz, /public/ y /app/.`
+  );
 }
 
-console.log(
-  `[optimize-site] Actualizados ${rootHtmlFiles.length} HTML en raíz y /app/. Generados robots.txt, sitemap.xml (${sitemapEntries.length} URLs) y llms.txt en raíz, /public/ y /app/.`
-);
+main().catch((err) => {
+  console.error('[optimize-site] Error:', err);
+  process.exit(1);
+});
+
