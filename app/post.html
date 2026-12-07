@@ -327,7 +327,7 @@
       
       <!-- Navegación de retorno (Breadcrumb) -->
       <nav class="mb-8 flex items-center justify-between text-xs sm:text-sm font-medium text-slate-500">
-        <a href="blog.html" class="inline-flex items-center gap-1.5 text-[#16181B] hover:text-[#23bd00] transition-colors font-semibold group">
+        <a href="/blog" class="inline-flex items-center gap-1.5 text-[#16181B] hover:text-[#23bd00] transition-colors font-semibold group">
           <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
           Volver a todos los artículos
         </a>
@@ -336,38 +336,8 @@
         </span>
       </nav>
 
-      <!-- Estado: Cargando (Skeleton) -->
-      <div id="post-loading-state" class="space-y-6 animate-pulse">
-        <div class="h-4 bg-slate-200 rounded-full w-32"></div>
-        <div class="h-10 bg-slate-200 rounded-2xl w-5/6"></div>
-        <div class="h-6 bg-slate-200 rounded-xl w-1/2"></div>
-        <div class="h-80 sm:h-96 bg-slate-200 rounded-3xl w-full"></div>
-        <div class="space-y-4 pt-6 bg-white border border-slate-200 p-8 rounded-3xl shadow-sm">
-          <div class="h-4 bg-slate-200 rounded-full w-full"></div>
-          <div class="h-4 bg-slate-200 rounded-full w-11/12"></div>
-          <div class="h-4 bg-slate-200 rounded-full w-4/5"></div>
-          <div class="h-8 bg-slate-200 rounded-xl w-2/3 my-6"></div>
-          <div class="h-4 bg-slate-200 rounded-full w-full"></div>
-          <div class="h-4 bg-slate-200 rounded-full w-3/4"></div>
-        </div>
-      </div>
-
-      <!-- Estado: Error / No encontrado -->
-      <div id="post-error-state" class="hidden text-center py-16 px-6 bg-white border border-slate-200 rounded-3xl shadow-sm">
-        <div class="w-16 h-16 mx-auto mb-4 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-        </div>
-        <h2 class="text-2xl font-bold text-[#16181B] mb-2 font-display">No pudimos encontrar este artículo</h2>
-        <p class="text-slate-600 max-w-md mx-auto mb-6 text-sm" id="post-error-message">
-          El artículo solicitado no existe o no se encuentra disponible temporalmente en la API de WordPress.
-        </p>
-        <a href="blog.html" class="inline-flex items-center justify-center px-6 py-3 text-sm font-bold text-white bg-[#23bd00] hover:bg-[#285943] rounded-xl shadow-md transition-all">
-          ← Volver al índice del Blog
-        </a>
-      </div>
-
       <!-- Estado: Artículo Cargado con Éxito -->
-      <article id="post-content-container" class="hidden space-y-8">
+      <article id="post-content-container" class="space-y-8">
         
         <!-- Cabecera del Artículo -->
         <header class="space-y-4">
@@ -603,188 +573,7 @@
             setTimeout(function() { btn.innerHTML = orig; }, 2000);
           }
         });
-      }
     }
-
-    // 4. Formatear Fecha en Español
-    function formatearFecha(dateStr) {
-      if (!dateStr) return '';
-      try {
-        var d = new Date(dateStr);
-        return d.toLocaleDateString('es-ES', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
-      } catch (e) {
-        return dateStr;
-      }
-    }
-
-    // 5. Cargar y renderizar el post desde la API REST de WordPress
-    async function cargarArticulo() {
-      var loadingEl = document.getElementById('post-loading-state');
-      var errorEl = document.getElementById('post-error-state');
-      var contentEl = document.getElementById('post-content-container');
-      var errorMsg = document.getElementById('post-error-message');
-
-      var params = new URLSearchParams(window.location.search);
-      var slug = params.get('slug');
-
-      if (!slug) {
-        if (loadingEl) loadingEl.classList.add('hidden');
-        if (errorEl) {
-          errorEl.classList.remove('hidden');
-          if (errorMsg) errorMsg.textContent = 'No se especificó ningún slug de artículo en la URL. Ejemplo: post.html?slug=nombre-del-post';
-        }
-        return;
-      }
-
-      function renderizarPostEnDOM(post) {
-        // Título
-        var rawTitle = post.title?.rendered || 'Artículo';
-        var tempDiv = document.createElement('div');
-        tempDiv.innerHTML = rawTitle;
-        var cleanTitle = tempDiv.textContent || tempDiv.innerText || rawTitle;
-
-        document.getElementById('post-title').innerHTML = rawTitle;
-        document.title = cleanTitle + ' · Medgón Passivhaus';
-        var metaTitle = document.getElementById('meta-page-title');
-        if (metaTitle) metaTitle.textContent = cleanTitle + ' · Medgón Passivhaus';
-
-        // Fecha
-        var fechaFmt = formatearFecha(post.date);
-        var dateEl = document.getElementById('post-date');
-        if (dateEl) dateEl.textContent = fechaFmt;
-
-        // Categoría
-        var categoria = 'Passivhaus';
-        try {
-          var cats = post._embedded?.['wp:term']?.[0];
-          if (cats && cats.length > 0) {
-            categoria = cats[0].name;
-          }
-        } catch (e) {}
-        var catBadge = document.getElementById('post-category-badge');
-        var breadCat = document.getElementById('breadcrumb-category');
-        if (catBadge) catBadge.textContent = categoria;
-        if (breadCat) breadCat.textContent = categoria;
-
-        // Autor
-        var autor = 'Equipo Técnico Medgón';
-        try {
-          var a = post._embedded?.['author']?.[0];
-          if (a && a.name) autor = a.name;
-        } catch (e) {}
-        var authorEl = document.getElementById('post-author');
-        if (authorEl) authorEl.textContent = autor;
-
-        // Imagen destacada
-        var imgUrl = '';
-        try {
-          var media = post._embedded?.['wp:featuredmedia']?.[0];
-          imgUrl = media?.source_url || media?.media_details?.sizes?.large?.source_url || '';
-        } catch (e) {}
-
-        var imgEl = document.getElementById('post-featured-image');
-        var mediaWrapper = document.getElementById('post-media-wrapper');
-        if (imgUrl && imgEl) {
-          imgEl.src = imgUrl;
-          imgEl.alt = cleanTitle;
-          if (mediaWrapper) mediaWrapper.classList.remove('hidden');
-        } else if (mediaWrapper) {
-          mediaWrapper.classList.add('hidden');
-        }
-
-        // Contenido HTML principal (content.rendered)
-        var bodyEl = document.getElementById('post-body-content');
-        var rawContent = post.content?.rendered || '';
-        if (bodyEl && rawContent) {
-          bodyEl.innerHTML = rawContent;
-          
-          var links = bodyEl.querySelectorAll('a');
-          links.forEach(function(link) {
-            if (link.hostname !== window.location.hostname) {
-              link.setAttribute('target', '_blank');
-              link.setAttribute('rel', 'noopener noreferrer');
-            }
-          });
-        }
-
-        // Estimación de tiempo de lectura
-        var textContent = bodyEl ? (bodyEl.textContent || '') : '';
-        var words = textContent.trim().split(/\s+/).length;
-        var readMinutes = Math.max(1, Math.ceil(words / 200));
-        var readEl = document.getElementById('post-reading-time');
-        if (readEl) readEl.textContent = 'Lectura: ' + readMinutes + ' min';
-
-        // Mostrar contenido y ocultar skeleton
-        if (loadingEl) loadingEl.classList.add('hidden');
-        if (contentEl) contentEl.classList.remove('hidden');
-      }
-
-      // 1. Carga inmediata desde caché individual o caché global (0 ms)
-      var cachedPost = null;
-      try {
-        var rawCache = localStorage.getItem('medgon_post_' + slug);
-        if (rawCache) {
-          cachedPost = JSON.parse(rawCache);
-          if (cachedPost && cachedPost.content?.rendered) {
-            renderizarPostEnDOM(cachedPost);
-          }
-        }
-        // Si no está en caché individual, comprobar si está en el listado del blog para precargar título e imagen
-        if (!cachedPost) {
-          var rawBlogCache = localStorage.getItem('medgon_blog_posts');
-          if (rawBlogCache) {
-            var blogObj = JSON.parse(rawBlogCache);
-            if (blogObj && Array.isArray(blogObj.posts)) {
-              var found = blogObj.posts.find(function(p) { return p.slug === slug || p.id == slug; });
-              if (found) {
-                renderizarPostEnDOM(found);
-              }
-            }
-          }
-        }
-      } catch (e) {}
-
-      // 2. Consulta en segundo plano para revalidar y cargar el contenido completo
-      var apiUrl = 'https://medgon.com/wp-json/wp/v2/posts?slug=' + encodeURIComponent(slug) + '&_embed';
-
-      try {
-        var controller = new AbortController(); var timeoutId = setTimeout(function(){ controller.abort(); }, 6000); var response = await fetch(apiUrl, { signal: controller.signal }); clearTimeout(timeoutId);
-        if (!response.ok) {
-          throw new Error('Error de conexión con la API de WordPress (' + response.status + ')');
-        }
-        var posts = await response.json();
-
-        if (!posts || posts.length === 0) {
-          if (!cachedPost) {
-            throw new Error('No se encontró ningún artículo publicado con el slug "' + slug + '".');
-          }
-          return;
-        }
-
-        var post = posts[0];
-        renderizarPostEnDOM(post);
-
-        try {
-          localStorage.setItem('medgon_post_' + slug, JSON.stringify(post));
-        } catch (e) {}
-
-      } catch (err) {
-        console.warn('Aviso cargando post de WordPress:', err);
-        if (!cachedPost) {
-          if (loadingEl) loadingEl.classList.add('hidden');
-          if (errorEl) {
-            errorEl.classList.remove('hidden');
-            if (errorMsg) errorMsg.textContent = err.message || 'Error al conectar con la API de WordPress.';
-          }
-        }
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', cargarArticulo);
   </script>
   <script src="js/principal.js?v=4" defer></script>
 </body>

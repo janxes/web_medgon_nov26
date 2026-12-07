@@ -1023,6 +1023,11 @@ async function processWordPressPosts() {
   const postTemplatePath = path.join(rootDir, 'post.html');
   const basePostHtml = fs.existsSync(postTemplatePath) ? fs.readFileSync(postTemplatePath, 'utf8') : '';
 
+  // Regenerar desde cero la carpeta app/blog/ para evitar archivos obsoletos
+  const appBlogDir = path.join(rootDir, 'app', 'blog');
+  fs.rmSync(appBlogDir, { recursive: true, force: true });
+  fs.mkdirSync(appBlogDir, { recursive: true });
+
   const postSitemapEntries = [];
 
   for (const post of posts) {
@@ -1064,7 +1069,11 @@ async function processWordPressPosts() {
     let featuredImgUrl = '';
     try {
       const media = post._embedded?.['wp:featuredmedia']?.[0];
-      featuredImgUrl = media?.source_url || media?.media_details?.sizes?.large?.source_url || '';
+      featuredImgUrl =
+        media?.source_url ||
+        media?.media_details?.sizes?.large?.source_url ||
+        media?.media_details?.sizes?.medium_large?.source_url ||
+        '';
     } catch {}
     const ogImgUrl = featuredImgUrl || `${ASSETS_BASE_URL}/assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp`;
 
@@ -1092,16 +1101,15 @@ async function processWordPressPosts() {
       `$1${escapeAttr(categoria)}$2`
     );
 
-    // Eliminar por completo el skeleton de carga y el bloque de error (#post-error-state)
+    // Eliminar por completo el skeleton de carga y el bloque de error (#post-error-state) si existieran en la plantilla
     postHtml = postHtml.replace(
-      /\s*<!--\s*Estado:\s*Cargando\s*\(Skeleton\)\s*-->[\s\S]*?(?=<!--\s*Estado:\s*Error)/i,
+      /\s*<!--\s*Estado:\s*Cargando\s*\(Skeleton\)\s*-->[\s\S]*?(?=<!--\s*Estado:\s*(?:Error|Artículo Cargado))/i,
       '\n'
     );
     postHtml = postHtml.replace(
       /\s*<!--\s*Estado:\s*Error\s*\/\s*No encontrado\s*-->[\s\S]*?(?=<!--\s*Estado:\s*Artículo Cargado)/i,
       '\n'
     );
-    // Fallback por si cambian los comentarios HTML: eliminar #post-loading-state y #post-error-state por estructura
     postHtml = postHtml.replace(
       /<div\b[^>]*id=["']post-error-state["'][^>]*>[\s\S]*?<\/a>\s*<\/div>/i,
       ''
@@ -1130,11 +1138,11 @@ async function processWordPressPosts() {
       `id="post-author" class="text-xs sm:text-sm font-bold text-[#16181B]">${escapeAttr(autor)}</p>`
     );
 
-    // Imagen destacada (_embedded['wp:featuredmedia'][0].source_url)
+    // Imagen destacada (_embedded['wp:featuredmedia'][0].source_url) bien visible
     if (featuredImgUrl) {
       postHtml = postHtml.replace(
         /<div\b[^>]*id=["']post-media-wrapper["'][^>]*>[\s\S]*?<\/div>/i,
-        `<div id="post-media-wrapper" class="relative rounded-3xl overflow-hidden shadow-lg bg-slate-100 w-full border border-slate-200/60"><img id="post-featured-image" src="${escapeAttr(featuredImgUrl)}" alt="${escapeAttr(cleanTitle)}" class="w-full h-auto max-h-[640px] object-cover object-top rounded-3xl" width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" /></div>`
+        `<div id="post-media-wrapper" class="relative rounded-3xl overflow-hidden shadow-lg bg-slate-100 w-full border border-slate-200/60"><img id="post-featured-image" src="${escapeAttr(featuredImgUrl)}" alt="${escapeAttr(cleanTitle)}" class="w-full h-auto max-h-[640px] object-cover object-top rounded-3xl block" width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" /></div>`
       );
     } else {
       postHtml = postHtml.replace(
@@ -1148,9 +1156,13 @@ async function processWordPressPosts() {
       `<div id="post-body-content" class="wp-article-content">${post.content?.rendered || ''}</div>`
     );
 
-    // Eliminar el script de carga dinámica por ?slug= manteniendo barra de lectura y compartir
+    // Eliminar cualquier script de carga dinámica por ?slug= o window.location.search manteniendo barra de lectura y compartir
     postHtml = postHtml.replace(
       /\/\/\s*4\.\s*Formatear Fecha en Español[\s\S]*?(?=<\/script>)/i,
+      ''
+    );
+    postHtml = postHtml.replace(
+      /<script\b[^>]*>(?:(?!<\/script>)[\s\S])*?window\.location\.search(?:(?!<\/script>)[\s\S])*?<\/script>/gi,
       ''
     );
 
