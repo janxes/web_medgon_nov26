@@ -30,7 +30,7 @@ jobs:
           npm install --legacy-peer-deps
           npm run build
           test -d dist/blog || { echo "Error: dist/blog/ no fue generado"; exit 1; }
-          echo "Artículos HTML generados en dist/blog/: $(find dist/blog -maxdepth 1 -name '*.html' | wc -l)"
+          echo "Artículos en dist/blog/: HTML=$(find dist/blog -maxdepth 1 -name '*.html' | wc -l), BR=$(find dist/blog -maxdepth 1 -name '*.html.br' | wc -l), GZ=$(find dist/blog -maxdepth 1 -name '*.html.gz' | wc -l)"
 
       - name: 4. Subir carpeta compilada (dist/) a Hostinger por FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

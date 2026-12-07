@@ -966,25 +966,59 @@ ${ldScripts}
   return seo;
 }
 
+async function fetchWpPageWithRetry(url, maxRetries = 3) {
+  let lastError;
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'MedgonBuildBot/1.0 (+https://medgon.com)',
+          'Accept': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+        },
+      });
+      clearTimeout(timeout);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} ${res.statusText} al consultar ${url}`);
+      }
+      const totalHeader = res.headers.get('x-wp-totalpages');
+      const posts = await res.json();
+      if (!Array.isArray(posts)) {
+        throw new Error(`Respuesta JSON inesperada desde ${url}`);
+      }
+      return { posts, totalPages: totalHeader ? parseInt(totalHeader, 10) || 1 : 1 };
+    } catch (err) {
+      clearTimeout(timeout);
+      lastError = err;
+      if (attempt < maxRetries) {
+        const waitMs = attempt * 1500;
+        console.warn(`[optimize-site] Reintento ${attempt}/${maxRetries} para ${url} (${err.message})...`);
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+    }
+  }
+  throw lastError;
+}
+
 async function fetchAllWordPressPosts() {
-  let allPosts = [];
+  const allPosts = [];
   let page = 1;
   let totalPages = 1;
-  try {
-    while (page <= totalPages) {
-      const url = `https://medgon.com/wp-json/wp/v2/posts?per_page=100&page=${page}&_embed`;
-      const res = await fetch(url);
-      if (!res.ok) break;
-      const totalHeader = res.headers.get('x-wp-totalpages');
-      if (totalHeader) totalPages = parseInt(totalHeader, 10) || totalPages;
-      const posts = await res.json();
-      if (!Array.isArray(posts) || posts.length === 0) break;
-      allPosts.push(...posts);
-      if (page >= totalPages) break;
-      page++;
-    }
-  } catch (err) {
-    console.warn('[optimize-site] Aviso: No se pudieron descargar posts de WordPress:', err);
+  while (page <= totalPages) {
+    const url = `https://medgon.com/wp-json/wp/v2/posts?per_page=100&page=${page}&_embed`;
+    const result = await fetchWpPageWithRetry(url);
+    if (result.totalPages > totalPages) totalPages = result.totalPages;
+    if (result.posts.length === 0) break;
+    allPosts.push(...result.posts);
+    if (page >= totalPages) break;
+    page++;
+  }
+  if (allPosts.length === 0) {
+    throw new Error('La API REST de WordPress (https://medgon.com) devolvió 0 artículos.');
   }
   return allPosts;
 }
@@ -1009,24 +1043,46 @@ function getReadingTime(html) {
   return Math.max(1, Math.ceil(words / 200));
 }
 
+function writeCompressedAsset(filePath, contentBuf) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, contentBuf);
+  if (contentBuf.length >= 1024) {
+    fs.writeFileSync(`${filePath}.gz`, zlib.gzipSync(contentBuf, { level: 9 }));
+    fs.writeFileSync(`${filePath}.br`, zlib.brotliCompressSync(contentBuf));
+  }
+}
+
 async function processWordPressPosts() {
   const posts = await fetchAllWordPressPosts();
-  if (posts.length === 0) return [];
+  console.log(`[optimize-site] Descargados ${posts.length} artículos actualizados desde https://medgon.com/wp-json/wp/v2/posts`);
 
   const todayStr = new Date().toISOString().slice(0, 10);
+  const distDir = path.join(rootDir, 'dist');
+  const distExists = fs.existsSync(distDir);
+
   const cacheData = JSON.stringify({ timestamp: Date.now(), posts }, null, 2);
+  const cacheBuf = Buffer.from(cacheData, 'utf8');
   for (const targetDir of [path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
     fs.mkdirSync(targetDir, { recursive: true });
-    fs.writeFileSync(path.join(targetDir, 'posts-home-cache.json'), cacheData, 'utf8');
+    fs.writeFileSync(path.join(targetDir, 'posts-home-cache.json'), cacheBuf);
+  }
+  if (distExists) {
+    writeCompressedAsset(path.join(distDir, 'posts-home-cache.json'), cacheBuf);
   }
 
   const postTemplatePath = path.join(rootDir, 'post.html');
   const basePostHtml = fs.existsSync(postTemplatePath) ? fs.readFileSync(postTemplatePath, 'utf8') : '';
 
-  // Regenerar desde cero la carpeta app/blog/ para evitar archivos obsoletos
+  // Regenerar desde cero app/blog/ y dist/blog/ para sobrescribir y evitar archivos obsoletos
   const appBlogDir = path.join(rootDir, 'app', 'blog');
   fs.rmSync(appBlogDir, { recursive: true, force: true });
   fs.mkdirSync(appBlogDir, { recursive: true });
+
+  if (distExists) {
+    const distBlogDir = path.join(distDir, 'blog');
+    fs.rmSync(distBlogDir, { recursive: true, force: true });
+    fs.mkdirSync(distBlogDir, { recursive: true });
+  }
 
   const postSitemapEntries = [];
 
@@ -1190,22 +1246,12 @@ async function processWordPressPosts() {
 
     postHtml = postHtml.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, `<script type="application/ld+json">\n${JSON.stringify(articleLd, null, 2)}\n  </script>`);
 
-    fs.writeFileSync(appOutPath, postHtml, 'utf8');
-
     const htmlContentBuf = Buffer.from(postHtml, 'utf8');
-    if (htmlContentBuf.length >= 1024) {
-      fs.writeFileSync(`${appOutPath}.gz`, zlib.gzipSync(htmlContentBuf, { level: 9 }));
-      fs.writeFileSync(`${appOutPath}.br`, zlib.brotliCompressSync(htmlContentBuf));
-    }
+    writeCompressedAsset(appOutPath, htmlContentBuf);
 
-    const distOutPath = path.join(rootDir, 'dist', outHtmlFile);
-    if (fs.existsSync(path.dirname(distOutPath)) || fs.existsSync(path.resolve(rootDir, 'dist'))) {
-      fs.mkdirSync(path.dirname(distOutPath), { recursive: true });
-      fs.writeFileSync(distOutPath, postHtml, 'utf8');
-      if (htmlContentBuf.length >= 1024) {
-        fs.writeFileSync(`${distOutPath}.gz`, zlib.gzipSync(htmlContentBuf, { level: 9 }));
-        fs.writeFileSync(`${distOutPath}.br`, zlib.brotliCompressSync(htmlContentBuf));
-      }
+    if (distExists) {
+      const distOutPath = path.join(distDir, outHtmlFile);
+      writeCompressedAsset(distOutPath, htmlContentBuf);
     }
 
     postSitemapEntries.push({
@@ -1220,6 +1266,10 @@ async function processWordPressPosts() {
 }
 
 async function main() {
+  const args = new Set(process.argv.slice(2));
+  const runSite = args.has('--site') || (!args.has('--site') && !args.has('--wp'));
+  const runWp = args.has('--wp') || (!args.has('--site') && !args.has('--wp'));
+
   const rootHtmlFiles = fs
     .readdirSync(rootDir)
     .filter((f) => f.endsWith('.html'))
@@ -1228,11 +1278,22 @@ async function main() {
   const sitemapEntries = [];
 
   for (const file of rootHtmlFiles) {
-    const seoRoot = optimizeHtmlFile(path.join(rootDir, file), file);
-    const appFile = path.join(rootDir, 'app', file);
-    if (fs.existsSync(appFile)) {
-      optimizeHtmlFile(appFile, file);
+    const filePath = path.join(rootDir, file);
+    let seoRoot;
+    if (runSite) {
+      seoRoot = optimizeHtmlFile(filePath, file);
+      const appFile = path.join(rootDir, 'app', file);
+      if (fs.existsSync(appFile)) {
+        optimizeHtmlFile(appFile, file);
+      }
+    } else {
+      const html = fs.readFileSync(filePath, 'utf8');
+      const existingLdList = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map(
+        (m) => m[1].trim()
+      );
+      seoRoot = getPageSeo(file, existingLdList);
     }
+
     if (seoRoot.inSitemap) {
       sitemapEntries.push({
         loc: seoRoot.canonical,
@@ -1242,8 +1303,11 @@ async function main() {
     }
   }
 
-  const wpPostEntries = await processWordPressPosts();
-  sitemapEntries.push(...wpPostEntries);
+  let wpPostEntries = [];
+  if (runWp) {
+    wpPostEntries = await processWordPressPosts();
+    sitemapEntries.push(...wpPostEntries);
+  }
 
   sitemapEntries.sort((a, b) => parseFloat(b.priority) - parseFloat(a.priority));
 
@@ -1344,15 +1408,29 @@ Medgón Passivhaus S.L. diseña, fabrica mediante control numérico CNC e instal
 - **Web oficial**: ${SITE_URL}
 `;
 
-  for (const targetDir of [rootDir, path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
-    fs.writeFileSync(path.join(targetDir, 'sitemap.xml'), sitemapXml, 'utf8');
-    fs.writeFileSync(path.join(targetDir, 'robots.txt'), robotsTxt, 'utf8');
-    fs.writeFileSync(path.join(targetDir, 'llms.txt'), llmsTxt, 'utf8');
+  const distDir = path.join(rootDir, 'dist');
+  const distExists = fs.existsSync(distDir);
+
+  if (runSite) {
+    for (const targetDir of [rootDir, path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
+      fs.writeFileSync(path.join(targetDir, 'robots.txt'), robotsTxt, 'utf8');
+      fs.writeFileSync(path.join(targetDir, 'llms.txt'), llmsTxt, 'utf8');
+    }
+    console.log(`[optimize-site] Optimizados ${rootHtmlFiles.length} HTML en raíz y /app/, robots.txt y llms.txt.`);
   }
 
-  console.log(
-    `[optimize-site] Actualizados ${rootHtmlFiles.length} HTML en raíz y /app/. Generados ${wpPostEntries.length} artículos pre-renderizados, robots.txt, sitemap.xml (${sitemapEntries.length} URLs) y llms.txt en raíz, /public/ y /app/.`
-  );
+  if (runWp) {
+    const sitemapBuf = Buffer.from(sitemapXml, 'utf8');
+    for (const targetDir of [rootDir, path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
+      fs.writeFileSync(path.join(targetDir, 'sitemap.xml'), sitemapBuf);
+    }
+    if (distExists) {
+      writeCompressedAsset(path.join(distDir, 'sitemap.xml'), sitemapBuf);
+    }
+    console.log(
+      `[optimize-site] Generados ${wpPostEntries.length} artículos pre-renderizados desde WordPress (HTML + .br + .gz) en ${distExists ? '/dist/ y ' : ''}/app/, y sitemap.xml (${sitemapEntries.length} URLs).`
+    );
+  }
 }
 
 main().catch((err) => {
