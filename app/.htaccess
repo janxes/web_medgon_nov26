@@ -7,6 +7,10 @@
   RewriteEngine On
   RewriteBase /app/
 
+  # Redirigir PDF antiguo de MG128 directamente antes de comprobar archivos
+  RewriteCond %{THE_REQUEST} COMERCIAL-MG128_V2_Cubierta(%20|\s+)plana\.pdf [NC]
+  RewriteRule ^ https://medgon.com [R=301,L]
+
   # Si el archivo o carpeta solicitado existe físicamente, servirlo directamente
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
