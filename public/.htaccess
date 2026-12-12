@@ -1,0 +1,39 @@
+# ==============================================================================
+# MEDGÓN - REGLAS DE ENRUTAMIENTO ANTES DE WORDPRESS
+# ==============================================================================
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 1. Portada y páginas fijas existentes en /app/
+  RewriteCond %{REQUEST_URI} !^/(app|wp-admin|wp-content|wp-includes|wp-json)(/|$) [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^/?$ /app/index.html [L]
+
+  RewriteCond %{REQUEST_URI} !^/(app|wp-admin|wp-content|wp-includes|wp-json)(/|$) [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/app/$1.html -f
+  RewriteRule ^([^/]+)/?$ /app/$1.html [L]
+
+  # 2. Cualquier URL de artículo (/slug/ en raíz o /blog/slug/, /noticias/slug/, /noticas/slug/)
+  # que no sea una página fija existente ni carpetas de WordPress carga internamente /app/post.html
+  RewriteCond %{REQUEST_URI} !^/(app|wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|wp-cron\.php|xmlrpc\.php)(/|$) [NC]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/app/$1.html !-f
+  RewriteRule ^((?:blog/|noticias/|noticas/)?[^/.]+)/?$ /app/post.html [L]
+</IfModule>
+
+# BEGIN WordPress
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress

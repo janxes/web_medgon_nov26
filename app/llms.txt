@@ -1,10 +1,10 @@
-# Medgón Passivhaus S.L.
+# Medgón (Medgón Passivhaus)
 
-> Fabricante líder en España de viviendas Passivhaus industrializadas de estructura de madera técnica con precio y plazo cerrados, desde Carrión de los Condes (Palencia).
+> Fabricante líder en España de viviendas Passivhaus industrializadas de estructura de madera técnica con precio y plazo cerrados, desde Carrión de los Condes (Palencia). Marca comercial de **Medgón Contratas y Servicios, S.L.**
 
 ## Propuesta de valor
 
-Medgón Passivhaus S.L. diseña, fabrica mediante control numérico CNC e instala envolventes herméticas y viviendas completas de consumo energético casi nulo bajo estándar Passivhaus (hermeticidad garantizada por contrato mediante ensayo Blower Door `n50 ≤ 0,6 ren/h`). Su sistema industrializado en madera técnica (entramado ligero y CLT de bosques certificados) elimina la incertidumbre de la obra tradicional, garantiza confort térmico continuo a 21 °C durante todo el año, calidad del aire interior filtrada 24 horas mediante VMC de doble flujo y ahorro energético de hasta el 85 %.
+**Medgón** (conocida también como **Medgón Passivhaus**) diseña, fabrica mediante control numérico CNC e instala envolventes herméticas y viviendas completas de consumo energético casi nulo bajo estándar Passivhaus (hermeticidad garantizada por contrato mediante ensayo Blower Door `n50 ≤ 0,6 ren/h`). Su sistema industrializado en madera técnica (entramado ligero y CLT de bosques certificados) elimina la incertidumbre de la obra tradicional, garantiza confort térmico continuo a 21 °C durante todo el año, calidad del aire interior filtrada 24 horas mediante VMC de doble flujo y ahorro energético de hasta el 85 %.
 
 ## Precios y plazos garantizados
 
@@ -53,10 +53,12 @@ Medgón Passivhaus S.L. diseña, fabrica mediante control numérico CNC e instal
 - Inversión y alianzas: https://www.medgon.com/inversion
 - Blog técnico: https://www.medgon.com/blog
 - Contacto y estudio de parcela gratuito: https://www.medgon.com/contacto
+- Aviso legal: https://www.medgon.com/aviso-legal
 
 ## Datos de contacto de fábrica y oficina técnica
 
-- **Razón social**: Medgón Passivhaus S.L.
+- **Marca comercial**: Medgón (anteriormente Medgón Passivhaus)
+- **Razón social**: Medgón Contratas y Servicios, S.L.
 - **Dirección**: Polígono Industrial, nave 50 · 34120 Carrión de los Condes (Palencia, España)
 - **Teléfono**: +34 979 88 10 10
 - **Correo electrónico**: informacion@medgon.com

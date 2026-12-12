@@ -5,8 +5,8 @@
  */
 window.MEDGON_CONFIG = {
   "company": {
-    "name": "Medgón Passivhaus",
-    "legalName": "Medgón Passivhaus S.L.",
+    "name": "Medgón",
+    "legalName": "Medgón Contratas y Servicios, S.L.",
     "location": "Polígono Industrial, nave 50 · 34120 Carrión de los Condes (Palencia)",
     "foundedYear": 2005,
     "system": "Entramado ligero y contralaminado (CLT) de madera técnica robotizada",

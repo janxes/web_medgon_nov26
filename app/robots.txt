@@ -1,4 +1,4 @@
-# Medgón Passivhaus S.L. · Configuración de rastreo SEO
+# Medgón (Medgón Contratas y Servicios, S.L.) · Configuración de rastreo SEO
 User-agent: *
 Allow: /
 

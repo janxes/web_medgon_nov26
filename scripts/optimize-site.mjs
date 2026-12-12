@@ -9,8 +9,9 @@ const ASSETS_BASE_URL = `${SITE_URL}/app`;
 const ORG_ENTITY = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
-  name: 'Medgón Passivhaus S.L.',
-  legalName: 'Medgón Passivhaus S.L.',
+  name: 'Medgón',
+  legalName: 'Medgón Contratas y Servicios, S.L.',
+  alternateName: ['Medgón Passivhaus', 'Medgon', 'Medgon Passivhaus'],
   url: SITE_URL,
   logo: {
     '@type': 'ImageObject',
@@ -18,11 +19,11 @@ const ORG_ENTITY = {
     width: 341,
     height: 148,
   },
-  telephone: '+34 979 88 10 10',
+  telephone: '+34979881010',
   email: 'informacion@medgon.com',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Polígono Industrial, nave 50',
+    streetAddress: 'Polígono Industrial, Nave 50',
     addressLocality: 'Carrión de los Condes',
     addressRegion: 'Palencia',
     postalCode: '34120',
@@ -33,22 +34,21 @@ const ORG_ENTITY = {
 const HOME_BUSINESS_LD = {
   '@context': 'https://schema.org',
   '@type': 'HomeAndConstructionBusiness',
-  '@id': `${SITE_URL}/#business`,
-  name: 'Medgón Passivhaus S.L.',
+  name: 'Medgón',
+  legalName: 'Medgón Contratas y Servicios, S.L.',
+  alternateName: [
+    'Medgón Passivhaus',
+    'Medgon',
+    'Medgon Passivhaus',
+  ],
   url: SITE_URL,
-  telephone: '+34 979 88 10 10',
-  email: 'informacion@medgon.com',
-  description:
-    'Fabricante líder en España de viviendas Passivhaus industrializadas de estructura de madera técnica. Modelos de 87 a 165 m² y viviendas modulares a medida (+200 m²) con precio cerrado.',
-  image: `${ASSETS_BASE_URL}/assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp`,
-  logo: `${ASSETS_BASE_URL}/assets/imagenes/generales/logo_medgon.webp`,
-  priceRange: '1.700 – 1.900 €/m² + IVA',
+  telephone: '+34979881010',
   address: {
     '@type': 'PostalAddress',
-    streetAddress: 'Polígono Industrial, nave 50',
-    postalCode: '34120',
+    streetAddress: 'Polígono Industrial, Nave 50',
     addressLocality: 'Carrión de los Condes',
     addressRegion: 'Palencia',
+    postalCode: '34120',
     addressCountry: 'ES',
   },
 };
@@ -210,11 +210,12 @@ function buildModelProductLd(num) {
     size: `${m.builtM2} m²`,
     brand: {
       '@type': 'Brand',
-      name: 'Medgón Passivhaus S.L.',
+      name: 'Medgón',
     },
     manufacturer: {
       '@type': 'Organization',
-      name: 'Medgón Passivhaus S.L.',
+      name: 'Medgón',
+      legalName: 'Medgón Contratas y Servicios, S.L.',
       url: SITE_URL,
     },
     additionalProperty: [
@@ -257,7 +258,7 @@ function buildModelProductLd(num) {
       url: `${SITE_URL}/mg${num}`,
       seller: {
         '@type': 'Organization',
-        name: 'Medgón Passivhaus S.L.',
+        name: 'Medgón Contratas y Servicios, S.L.',
       },
     },
   };
@@ -325,13 +326,13 @@ function getPageSeo(filename, existingLdList) {
       inSitemap: true,
       priority: '0.9',
       changefreq: 'monthly',
-      ldBlocks: [buildModelProductLd(num)],
+      ldBlocks: [HOME_BUSINESS_LD, buildModelProductLd(num)],
     };
   }
 
   const staticMeta = {
     'index.html': {
-      title: 'Medgón Passivhaus · Casas Industrializadas de Madera Técnica',
+      title: 'Medgón | Casas Industrializadas Passivhaus y Madera Técnica',
       description:
         'Fabricante líder en España de viviendas Passivhaus industrializadas en Carrión de los Condes (Palencia). Modelos cerrados de 87 a 165 m² y a medida.',
       canonical: `${SITE_URL}/`,
@@ -341,6 +342,17 @@ function getPageSeo(filename, existingLdList) {
       priority: '1.0',
       changefreq: 'weekly',
       ldBlocks: [HOME_BUSINESS_LD, HOME_FAQ_LD],
+    },
+    'aviso-legal.html': {
+      title: 'Aviso Legal · Medgón (Medgón Contratas y Servicios, S.L.)',
+      description:
+        'Información legal e identificativa de Medgón Contratas y Servicios, S.L. (marca comercial Medgón, anteriormente Medgón Passivhaus), Carrión de los Condes (Palencia).',
+      canonical: `${SITE_URL}/aviso-legal`,
+      ogImage: ogDefault,
+      inSitemap: true,
+      priority: '0.3',
+      changefreq: 'yearly',
+      ldBlocks: [HOME_BUSINESS_LD],
     },
     'catalogo.html': {
       title: 'Catálogo de Viviendas Passivhaus 2026 (87–165 m²) · Medgón',
@@ -386,7 +398,7 @@ function getPageSeo(filename, existingLdList) {
           image: `${ASSETS_BASE_URL}/assets/imagenes/medida/vivienda_medida_gran_formato_exterior.webp`,
           url: `${SITE_URL}/viviendas-a-medida`,
           size: '+200 m²',
-          brand: { '@type': 'Brand', name: 'Medgón Passivhaus S.L.' },
+          brand: { '@type': 'Brand', name: 'Medgón' },
           manufacturer: ORG_ENTITY,
           offers: {
             '@type': 'Offer',
@@ -747,19 +759,47 @@ function getPageSeo(filename, existingLdList) {
   const info = staticMeta[filename];
   if (!info) throw new Error(`Falta definición SEO para ${filename}`);
 
+  const normalizeLdNode = (node) => {
+    if (Array.isArray(node)) return node.map(normalizeLdNode);
+    if (node && typeof node === 'object') {
+      const out = {};
+      for (const [k, v] of Object.entries(node)) {
+        if (typeof v === 'string' && /Medg[oó]n Passivhaus S\.L\./i.test(v)) {
+          out[k] = k === 'legalName' ? 'Medgón Contratas y Servicios, S.L.' : 'Medgón';
+        } else {
+          out[k] = normalizeLdNode(v);
+        }
+      }
+      return out;
+    }
+    return node;
+  };
+
   if (info.preserveLdGraph && existingLdList.length > 0) {
     try {
-      const parsed = JSON.parse(existingLdList[0]);
-      if (parsed['@graph']) {
-        info.ldBlocks = [parsed];
+      const nonBusinessBlocks = existingLdList
+        .map((raw) => JSON.parse(raw))
+        .filter((parsed) => parsed['@type'] !== 'HomeAndConstructionBusiness');
+      if (nonBusinessBlocks.length > 0) {
+        const parsed = normalizeLdNode(nonBusinessBlocks[0]);
+        if (parsed['@graph']) {
+          info.ldBlocks = [HOME_BUSINESS_LD, parsed];
+        } else {
+          const cleanEntity = { ...parsed };
+          delete cleanEntity['@context'];
+          info.ldBlocks = [HOME_BUSINESS_LD, { '@context': 'https://schema.org', '@graph': [ORG_ENTITY, cleanEntity] }];
+        }
       } else {
-        const cleanEntity = { ...parsed };
-        delete cleanEntity['@context'];
-        info.ldBlocks = [{ '@context': 'https://schema.org', '@graph': [ORG_ENTITY, cleanEntity] }];
+        info.ldBlocks = [HOME_BUSINESS_LD, { '@context': 'https://schema.org', '@graph': [ORG_ENTITY] }];
       }
     } catch {
-      info.ldBlocks = [{ '@context': 'https://schema.org', '@graph': [ORG_ENTITY] }];
+      info.ldBlocks = [HOME_BUSINESS_LD, { '@context': 'https://schema.org', '@graph': [ORG_ENTITY] }];
     }
+  } else if (Array.isArray(info.ldBlocks)) {
+    const hasHomeBusiness = info.ldBlocks.some((b) => b && b['@type'] === 'HomeAndConstructionBusiness');
+    info.ldBlocks = hasHomeBusiness ? info.ldBlocks : [HOME_BUSINESS_LD, ...info.ldBlocks];
+  } else {
+    info.ldBlocks = [HOME_BUSINESS_LD];
   }
 
   return info;
@@ -916,7 +956,7 @@ function optimizeHtmlFile(filePath, filename) {
   <link rel="canonical" href="${seo.canonical}">${msValidateTag}
   <!-- <meta name="google-site-verification" content="AyMUI8PZh_H7WgF7qFUwALmmrcUis2_cl477-OSAdWg" /> -->
   <meta property="og:locale" content="es_ES">
-  <meta property="og:site_name" content="Medgón Passivhaus">
+  <meta property="og:site_name" content="Medgón">
   <meta property="og:type" content="${ogType}">
   <meta property="og:url" content="${seo.canonical}">
   <meta property="og:title"${ogTitleIdAttr} content="${escapeAttr(seo.title)}">
@@ -1023,26 +1063,6 @@ async function fetchAllWordPressPosts() {
   return allPosts;
 }
 
-function stripHtml(html) {
-  return String(html || '').replace(/<[^>]*>/g, '').trim().replace(/\s+/g, ' ');
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return '';
-  try {
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-  } catch {
-    return dateStr;
-  }
-}
-
-function getReadingTime(html) {
-  const text = stripHtml(html);
-  const words = text.split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
-}
-
 function writeCompressedAsset(filePath, contentBuf) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, contentBuf);
@@ -1052,7 +1072,7 @@ function writeCompressedAsset(filePath, contentBuf) {
   }
 }
 
-async function processWordPressPosts() {
+async function processWordPressPosts(staticHtmlSet) {
   const posts = await fetchAllWordPressPosts();
   console.log(`[optimize-site] Descargados ${posts.length} artículos actualizados desde https://medgon.com/wp-json/wp/v2/posts`);
 
@@ -1070,18 +1090,11 @@ async function processWordPressPosts() {
     writeCompressedAsset(path.join(distDir, 'posts-home-cache.json'), cacheBuf);
   }
 
-  const postTemplatePath = path.join(rootDir, 'post.html');
-  const basePostHtml = fs.existsSync(postTemplatePath) ? fs.readFileSync(postTemplatePath, 'utf8') : '';
-
-  // Regenerar desde cero app/blog/ y dist/blog/ para sobrescribir y evitar archivos obsoletos
-  const appBlogDir = path.join(rootDir, 'app', 'blog');
-  fs.rmSync(appBlogDir, { recursive: true, force: true });
-  fs.mkdirSync(appBlogDir, { recursive: true });
-
-  if (distExists) {
-    const distBlogDir = path.join(distDir, 'blog');
-    fs.rmSync(distBlogDir, { recursive: true, force: true });
-    fs.mkdirSync(distBlogDir, { recursive: true });
+  // Limpiar cualquier carpeta o archivo individual de artículos de blog generado previamente
+  for (const baseDir of [path.join(rootDir, 'app'), ...(distExists ? [distDir] : [])]) {
+    for (const sub of ['blog', 'noticias', 'noticas']) {
+      fs.rmSync(path.join(baseDir, sub), { recursive: true, force: true });
+    }
   }
 
   const postSitemapEntries = [];
@@ -1095,163 +1108,19 @@ async function processWordPressPosts() {
       continue;
     }
 
-    const pathname = u.pathname;
-    const rel = pathname.replace(/^\/+|\/+$/g, '');
-    if (!rel) continue;
-
-    const outHtmlFile = rel.endsWith('.html') ? rel : `${rel}.html`;
-    const appOutPath = path.join(rootDir, 'app', outHtmlFile);
-    fs.mkdirSync(path.dirname(appOutPath), { recursive: true });
-
-    const rawTitle = post.title?.rendered || 'Artículo';
-    const cleanTitle = stripHtml(rawTitle);
-    const rawExcerpt = post.excerpt?.rendered || post.content?.rendered || '';
-    const cleanExcerpt = stripHtml(rawExcerpt).slice(0, 160) || cleanTitle;
-    const dateFormatted = formatDate(post.date);
-    const readingTime = getReadingTime(post.content?.rendered);
-
-    let categoria = 'Passivhaus';
-    try {
-      const cats = post._embedded?.['wp:term']?.[0];
-      if (cats && cats.length > 0 && cats[0].name) categoria = stripHtml(cats[0].name);
-    } catch {}
-
-    let autor = 'Equipo Técnico Medgón';
-    try {
-      const a = post._embedded?.['author']?.[0];
-      if (a && a.name) autor = stripHtml(a.name);
-    } catch {}
-
-    let featuredImgUrl = '';
-    try {
-      const media = post._embedded?.['wp:featuredmedia']?.[0];
-      featuredImgUrl =
-        media?.source_url ||
-        media?.media_details?.sizes?.large?.source_url ||
-        media?.media_details?.sizes?.medium_large?.source_url ||
-        '';
-    } catch {}
-    const ogImgUrl = featuredImgUrl || `${ASSETS_BASE_URL}/assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp`;
-
-    let postHtml = basePostHtml;
-
-    // SEO On-Page completo en <head>
-    postHtml = postHtml.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, `<title>${escapeAttr(cleanTitle)} · Medgón Passivhaus</title>`);
-    postHtml = postHtml.replace(/<meta\b[^>]*name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeAttr(cleanExcerpt)}">`);
-    postHtml = postHtml.replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${escapeAttr(post.link)}">`);
-    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:url["'][^>]*>/i, `<meta property="og:url" content="${escapeAttr(post.link)}">`);
-    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:title["'][^>]*>/i, `<meta property="og:title" content="${escapeAttr(cleanTitle)} · Medgón Passivhaus">`);
-    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:description["'][^>]*>/i, `<meta property="og:description" content="${escapeAttr(cleanExcerpt)}">`);
-    postHtml = postHtml.replace(/<meta\b[^>]*property=["']og:image["'][^>]*>/i, `<meta property="og:image" content="${escapeAttr(ogImgUrl)}">`);
-    postHtml = postHtml.replace(/<meta\b[^>]*name=["']twitter:title["'][^>]*>/i, `<meta name="twitter:title" content="${escapeAttr(cleanTitle)} · Medgón Passivhaus">`);
-    postHtml = postHtml.replace(/<meta\b[^>]*name=["']twitter:description["'][^>]*>/i, `<meta name="twitter:description" content="${escapeAttr(cleanExcerpt)}">`);
-    postHtml = postHtml.replace(/<meta\b[^>]*name=["']twitter:image["'][^>]*>/i, `<meta name="twitter:image" content="${escapeAttr(ogImgUrl)}">`);
-
-    // Enlace de retorno 'Volver a todos los artículos' apuntando a /blog
-    postHtml = postHtml.replace(
-      /<a\b([^>]*)\bhref=["']blog\.html["']([^>]*)>((?:(?!<\/a>)[\s\S])*?Volver a todos los artículos(?:(?!<\/a>)[\s\S])*?)<\/a>/i,
-      '<a$1href="/blog"$2>$3</a>'
-    );
-    postHtml = postHtml.replace(
-      /(<span\b[^>]*id=["']breadcrumb-category["'][^>]*>)[\s\S]*?(<\/span>)/i,
-      `$1${escapeAttr(categoria)}$2`
-    );
-
-    // Eliminar por completo el skeleton de carga y el bloque de error (#post-error-state) si existieran en la plantilla
-    postHtml = postHtml.replace(
-      /\s*<!--\s*Estado:\s*Cargando\s*\(Skeleton\)\s*-->[\s\S]*?(?=<!--\s*Estado:\s*(?:Error|Artículo Cargado))/i,
-      '\n'
-    );
-    postHtml = postHtml.replace(
-      /\s*<!--\s*Estado:\s*Error\s*\/\s*No encontrado\s*-->[\s\S]*?(?=<!--\s*Estado:\s*Artículo Cargado)/i,
-      '\n'
-    );
-    postHtml = postHtml.replace(
-      /<div\b[^>]*id=["']post-error-state["'][^>]*>[\s\S]*?<\/a>\s*<\/div>/i,
-      ''
-    );
-
-    // Mostrar directamente el artículo pre-renderizado sin clase hidden
-    postHtml = postHtml.replace(
-      /(<article\b[^>]*id=["']post-content-container["'][^>]*class=["'])[^"']*hidden\s*/i,
-      '$1'
-    );
-
-    postHtml = postHtml.replace(
-      /id=["']post-title["'][^>]*>[\s\S]*?<\/h1>/i,
-      `id="post-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#16181B] tracking-tight leading-tight font-display">${rawTitle}</h1>`
-    );
-    postHtml = postHtml.replace(
-      /id=["']post-date["'][^>]*>[\s\S]*?<\/time>/i,
-      `id="post-date" class="text-slate-500 font-medium">${escapeAttr(dateFormatted)}</time>`
-    );
-    postHtml = postHtml.replace(
-      /id=["']post-reading-time["'][^>]*>[\s\S]*?<\/span>/i,
-      `id="post-reading-time" class="text-slate-500 font-medium">Lectura: ${readingTime} min</span>`
-    );
-    postHtml = postHtml.replace(
-      /id=["']post-author["'][^>]*>[\s\S]*?<\/p>/i,
-      `id="post-author" class="text-xs sm:text-sm font-bold text-[#16181B]">${escapeAttr(autor)}</p>`
-    );
-
-    // Imagen destacada (_embedded['wp:featuredmedia'][0].source_url) bien visible
-    if (featuredImgUrl) {
-      postHtml = postHtml.replace(
-        /<div\b[^>]*id=["']post-media-wrapper["'][^>]*>[\s\S]*?<\/div>/i,
-        `<div id="post-media-wrapper" class="relative rounded-3xl overflow-hidden shadow-lg bg-slate-100 w-full border border-slate-200/60"><img id="post-featured-image" src="${escapeAttr(featuredImgUrl)}" alt="${escapeAttr(cleanTitle)}" class="w-full h-auto max-h-[640px] object-cover object-top rounded-3xl block" width="1280" height="720" loading="eager" fetchpriority="high" decoding="async" /></div>`
-      );
-    } else {
-      postHtml = postHtml.replace(
-        /<div\b[^>]*id=["']post-media-wrapper["'][^>]*>[\s\S]*?<\/div>/i,
-        ''
-      );
-    }
-
-    postHtml = postHtml.replace(
-      /<div\b[^>]*id=["']post-body-content["'][^>]*>[\s\S]*?<\/div>/i,
-      `<div id="post-body-content" class="wp-article-content">${post.content?.rendered || ''}</div>`
-    );
-
-    // Eliminar cualquier script de carga dinámica por ?slug= o window.location.search manteniendo barra de lectura y compartir
-    postHtml = postHtml.replace(
-      /\/\/\s*4\.\s*Formatear Fecha en Español[\s\S]*?(?=<\/script>)/i,
-      ''
-    );
-    postHtml = postHtml.replace(
-      /<script\b[^>]*>(?:(?!<\/script>)[\s\S])*?window\.location\.search(?:(?!<\/script>)[\s\S])*?<\/script>/gi,
-      ''
-    );
-
-    const articleLd = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        ORG_ENTITY,
-        {
-          '@type': 'Article',
-          '@id': `${post.link}#article`,
-          headline: cleanTitle,
-          description: cleanExcerpt,
-          image: ogImgUrl,
-          datePublished: post.date,
-          dateModified: post.modified || post.date,
-          author: {
-            '@type': 'Person',
-            name: autor,
-          },
-          publisher: { '@id': `${SITE_URL}/#organization` },
-          mainEntityOfPage: post.link,
-        },
-      ],
-    };
-
-    postHtml = postHtml.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/i, `<script type="application/ld+json">\n${JSON.stringify(articleLd, null, 2)}\n  </script>`);
-
-    const htmlContentBuf = Buffer.from(postHtml, 'utf8');
-    writeCompressedAsset(appOutPath, htmlContentBuf);
-
-    if (distExists) {
-      const distOutPath = path.join(distDir, outHtmlFile);
-      writeCompressedAsset(distOutPath, htmlContentBuf);
+    const rel = u.pathname.replace(/^\/+|\/+$/g, '');
+    if (rel) {
+      const outHtmlFile = rel.endsWith('.html') ? rel : `${rel}.html`;
+      if (!staticHtmlSet.has(outHtmlFile)) {
+        for (const baseDir of [rootDir, path.join(rootDir, 'app'), ...(distExists ? [distDir] : [])]) {
+          const candidate = path.join(baseDir, outHtmlFile);
+          for (const ext of ['', '.br', '.gz']) {
+            if (fs.existsSync(`${candidate}${ext}`)) {
+              fs.rmSync(`${candidate}${ext}`, { force: true });
+            }
+          }
+        }
+      }
     }
 
     postSitemapEntries.push({
@@ -1303,9 +1172,10 @@ async function main() {
     }
   }
 
+  const staticHtmlSet = new Set(rootHtmlFiles);
   let wpPostEntries = [];
   if (runWp) {
-    wpPostEntries = await processWordPressPosts();
+    wpPostEntries = await processWordPressPosts(staticHtmlSet);
     sitemapEntries.push(...wpPostEntries);
   }
 
@@ -1327,7 +1197,7 @@ ${sitemapEntries
 </urlset>
 `;
 
-  const robotsTxt = `# Medgón Passivhaus S.L. · Configuración de rastreo SEO
+  const robotsTxt = `# Medgón (Medgón Contratas y Servicios, S.L.) · Configuración de rastreo SEO
 User-agent: *
 Allow: /
 
@@ -1343,13 +1213,13 @@ Host: ${SITE_URL}
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
-  const llmsTxt = `# Medgón Passivhaus S.L.
+  const llmsTxt = `# Medgón (Medgón Passivhaus)
 
-> Fabricante líder en España de viviendas Passivhaus industrializadas de estructura de madera técnica con precio y plazo cerrados, desde Carrión de los Condes (Palencia).
+> Fabricante líder en España de viviendas Passivhaus industrializadas de estructura de madera técnica con precio y plazo cerrados, desde Carrión de los Condes (Palencia). Marca comercial de **Medgón Contratas y Servicios, S.L.**
 
 ## Propuesta de valor
 
-Medgón Passivhaus S.L. diseña, fabrica mediante control numérico CNC e instala envolventes herméticas y viviendas completas de consumo energético casi nulo bajo estándar Passivhaus (hermeticidad garantizada por contrato mediante ensayo Blower Door \`n50 ≤ 0,6 ren/h\`). Su sistema industrializado en madera técnica (entramado ligero y CLT de bosques certificados) elimina la incertidumbre de la obra tradicional, garantiza confort térmico continuo a 21 °C durante todo el año, calidad del aire interior filtrada 24 horas mediante VMC de doble flujo y ahorro energético de hasta el 85 %.
+**Medgón** (conocida también como **Medgón Passivhaus**) diseña, fabrica mediante control numérico CNC e instala envolventes herméticas y viviendas completas de consumo energético casi nulo bajo estándar Passivhaus (hermeticidad garantizada por contrato mediante ensayo Blower Door \`n50 ≤ 0,6 ren/h\`). Su sistema industrializado en madera técnica (entramado ligero y CLT de bosques certificados) elimina la incertidumbre de la obra tradicional, garantiza confort térmico continuo a 21 °C durante todo el año, calidad del aire interior filtrada 24 horas mediante VMC de doble flujo y ahorro energético de hasta el 85 %.
 
 ## Precios y plazos garantizados
 
@@ -1398,10 +1268,12 @@ Medgón Passivhaus S.L. diseña, fabrica mediante control numérico CNC e instal
 - Inversión y alianzas: ${SITE_URL}/inversion
 - Blog técnico: ${SITE_URL}/blog
 - Contacto y estudio de parcela gratuito: ${SITE_URL}/contacto
+- Aviso legal: ${SITE_URL}/aviso-legal
 
 ## Datos de contacto de fábrica y oficina técnica
 
-- **Razón social**: Medgón Passivhaus S.L.
+- **Marca comercial**: Medgón (anteriormente Medgón Passivhaus)
+- **Razón social**: Medgón Contratas y Servicios, S.L.
 - **Dirección**: Polígono Industrial, nave 50 · 34120 Carrión de los Condes (Palencia, España)
 - **Teléfono**: +34 979 88 10 10
 - **Correo electrónico**: informacion@medgon.com
@@ -1428,7 +1300,7 @@ Medgón Passivhaus S.L. diseña, fabrica mediante control numérico CNC e instal
       writeCompressedAsset(path.join(distDir, 'sitemap.xml'), sitemapBuf);
     }
     console.log(
-      `[optimize-site] Generados ${wpPostEntries.length} artículos pre-renderizados desde WordPress (HTML + .br + .gz) en ${distExists ? '/dist/ y ' : ''}/app/, y sitemap.xml (${sitemapEntries.length} URLs).`
+      `[optimize-site] Actualizado posts-home-cache.json con ${wpPostEntries.length} artículos de WordPress y sitemap.xml (${sitemapEntries.length} URLs), sin generar HTML individuales de artículos.`
     );
   }
 }
