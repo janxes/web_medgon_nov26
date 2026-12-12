@@ -1155,6 +1155,11 @@ async function main() {
       if (fs.existsSync(appFile)) {
         optimizeHtmlFile(appFile, file);
       }
+      const distFile = path.join(rootDir, 'dist', file);
+      if (fs.existsSync(distFile)) {
+        optimizeHtmlFile(distFile, file);
+        writeCompressedAsset(distFile, fs.readFileSync(distFile));
+      }
     } else {
       const html = fs.readFileSync(filePath, 'utf8');
       const existingLdList = [...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map(
@@ -1288,7 +1293,11 @@ Sitemap: ${SITE_URL}/sitemap.xml
       fs.writeFileSync(path.join(targetDir, 'robots.txt'), robotsTxt, 'utf8');
       fs.writeFileSync(path.join(targetDir, 'llms.txt'), llmsTxt, 'utf8');
     }
-    console.log(`[optimize-site] Optimizados ${rootHtmlFiles.length} HTML en raíz y /app/, robots.txt y llms.txt.`);
+    if (distExists) {
+      writeCompressedAsset(path.join(distDir, 'robots.txt'), Buffer.from(robotsTxt, 'utf8'));
+      writeCompressedAsset(path.join(distDir, 'llms.txt'), Buffer.from(llmsTxt, 'utf8'));
+    }
+    console.log(`[optimize-site] Optimizados ${rootHtmlFiles.length} HTML en raíz, /app/${distExists ? ' y /dist/ (.br/.gz)' : ''}, robots.txt y llms.txt.`);
   }
 
   if (runWp) {
