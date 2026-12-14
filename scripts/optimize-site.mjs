@@ -1151,21 +1151,6 @@ ${ldScripts}
   return seo;
 }
 
-function isTimeoutOrFetchError(err) {
-  if (!err) return false;
-  const details = [
-    err.code,
-    err.name,
-    err.message,
-    err.cause?.code,
-    err.cause?.name,
-    err.cause?.message,
-  ]
-    .filter(Boolean)
-    .join(' ');
-  return /ETIMEDOUT|fetch failed|AbortError|TimeoutError|timed out/i.test(details);
-}
-
 function loadCachedWordPressPosts() {
   for (const dirName of ['public', 'app']) {
     const cachePath = path.join(rootDir, dirName, 'posts-home-cache.json');
@@ -1262,20 +1247,16 @@ async function processWordPressPosts(staticHtmlSet) {
     posts = await fetchAllWordPressPosts();
     console.log(`[optimize-site] Descargados ${posts.length} artículos actualizados desde https://medgon.com/wp-json/wp/v2/posts`);
   } catch (err) {
-    if (isTimeoutOrFetchError(err)) {
-      const detail = [err?.message, err?.cause?.code, err?.cause?.message].filter(Boolean).join(' - ');
-      console.warn(
-        `[optimize-site] WARNING: No se pudieron descargar los artículos de WordPress por timeout/red (${detail}). Se continúa la ejecución sin abortar.`
-      );
-      posts = loadCachedWordPressPosts();
-      usedFallbackCache = true;
-      if (posts.length === 0) {
-        return [];
-      }
-      console.warn(`[optimize-site] WARNING: Usando caché local de posts-home-cache.json (${posts.length} artículos) para mantener sitemap.xml.`);
-    } else {
-      throw err;
+    const detail = [err?.message, err?.cause?.code, err?.cause?.message].filter(Boolean).join(' - ') || String(err);
+    console.warn(
+      `[optimize-site] WARNING: No se pudieron descargar los artículos de WordPress (${detail}). Se continúa la ejecución sin abortar.`
+    );
+    posts = loadCachedWordPressPosts();
+    usedFallbackCache = true;
+    if (posts.length === 0) {
+      return [];
     }
+    console.warn(`[optimize-site] WARNING: Usando caché local de posts-home-cache.json (${posts.length} artículos) para mantener sitemap.xml.`);
   }
 
   if (!usedFallbackCache) {
