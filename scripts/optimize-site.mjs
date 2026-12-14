@@ -1151,6 +1151,38 @@ ${ldScripts}
   return seo;
 }
 
+function isTimeoutOrFetchError(err) {
+  if (!err) return false;
+  const details = [
+    err.code,
+    err.name,
+    err.message,
+    err.cause?.code,
+    err.cause?.name,
+    err.cause?.message,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return /ETIMEDOUT|fetch failed|AbortError|TimeoutError|timed out/i.test(details);
+}
+
+function loadCachedWordPressPosts() {
+  for (const dirName of ['public', 'app']) {
+    const cachePath = path.join(rootDir, dirName, 'posts-home-cache.json');
+    if (fs.existsSync(cachePath)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+        if (Array.isArray(parsed?.posts) && parsed.posts.length > 0) {
+          return parsed.posts;
+        }
+      } catch {
+        // Ignorar caché corrupta e intentar siguiente ubicación
+      }
+    }
+  }
+  return [];
+}
+
 async function fetchWpPageWithRetry(url, maxRetries = 3) {
   let lastError;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -1160,7 +1192,8 @@ async function fetchWpPageWithRetry(url, maxRetries = 3) {
       const res = await fetch(url, {
         signal: controller.signal,
         headers: {
-          'User-Agent': 'MedgonBuildBot/1.0 (+https://medgon.com)',
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
           'Accept': 'application/json',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           'Pragma': 'no-cache',
@@ -1181,7 +1214,8 @@ async function fetchWpPageWithRetry(url, maxRetries = 3) {
       lastError = err;
       if (attempt < maxRetries) {
         const waitMs = attempt * 1500;
-        console.warn(`[optimize-site] Reintento ${attempt}/${maxRetries} para ${url} (${err.message})...`);
+        const causeSuffix = err?.cause?.code ? ` [${err.cause.code}]` : '';
+        console.warn(`[optimize-site] Reintento ${attempt}/${maxRetries} para ${url} (${err.message}${causeSuffix})...`);
         await new Promise((r) => setTimeout(r, waitMs));
       }
     }
@@ -1218,21 +1252,42 @@ function writeCompressedAsset(filePath, contentBuf) {
 }
 
 async function processWordPressPosts(staticHtmlSet) {
-  const posts = await fetchAllWordPressPosts();
-  console.log(`[optimize-site] Descargados ${posts.length} artículos actualizados desde https://medgon.com/wp-json/wp/v2/posts`);
-
   const todayStr = new Date().toISOString().slice(0, 10);
   const distDir = path.join(rootDir, 'dist');
   const distExists = fs.existsSync(distDir);
 
-  const cacheData = JSON.stringify({ timestamp: Date.now(), posts }, null, 2);
-  const cacheBuf = Buffer.from(cacheData, 'utf8');
-  for (const targetDir of [path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
-    fs.mkdirSync(targetDir, { recursive: true });
-    fs.writeFileSync(path.join(targetDir, 'posts-home-cache.json'), cacheBuf);
+  let posts;
+  let usedFallbackCache = false;
+  try {
+    posts = await fetchAllWordPressPosts();
+    console.log(`[optimize-site] Descargados ${posts.length} artículos actualizados desde https://medgon.com/wp-json/wp/v2/posts`);
+  } catch (err) {
+    if (isTimeoutOrFetchError(err)) {
+      const detail = [err?.message, err?.cause?.code, err?.cause?.message].filter(Boolean).join(' - ');
+      console.warn(
+        `[optimize-site] WARNING: No se pudieron descargar los artículos de WordPress por timeout/red (${detail}). Se continúa la ejecución sin abortar.`
+      );
+      posts = loadCachedWordPressPosts();
+      usedFallbackCache = true;
+      if (posts.length === 0) {
+        return [];
+      }
+      console.warn(`[optimize-site] WARNING: Usando caché local de posts-home-cache.json (${posts.length} artículos) para mantener sitemap.xml.`);
+    } else {
+      throw err;
+    }
   }
-  if (distExists) {
-    writeCompressedAsset(path.join(distDir, 'posts-home-cache.json'), cacheBuf);
+
+  if (!usedFallbackCache) {
+    const cacheData = JSON.stringify({ timestamp: Date.now(), posts }, null, 2);
+    const cacheBuf = Buffer.from(cacheData, 'utf8');
+    for (const targetDir of [path.join(rootDir, 'public'), path.join(rootDir, 'app')]) {
+      fs.mkdirSync(targetDir, { recursive: true });
+      fs.writeFileSync(path.join(targetDir, 'posts-home-cache.json'), cacheBuf);
+    }
+    if (distExists) {
+      writeCompressedAsset(path.join(distDir, 'posts-home-cache.json'), cacheBuf);
+    }
   }
 
   // Limpiar cualquier carpeta o archivo individual de artículos de blog generado previamente
