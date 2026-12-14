@@ -75,6 +75,15 @@ const serveStaticAssetsPlugin = (): any => ({
           next();
           return;
         }
+        if (
+          cleanSlug &&
+          !/^(assets|css|js|wp-admin|wp-content|wp-includes|wp-json)(\/|$)/i.test(cleanSlug) &&
+          !fs.existsSync(path.join(__dirname, 'public', cleanSlug))
+        ) {
+          req.url = `${basePrefix}/post.html${query}`;
+          next();
+          return;
+        }
       }
 
       // Ensure non-Vite-internal paths include the configured base '/app/' so Vite serves them with 200

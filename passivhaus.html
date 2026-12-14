@@ -22,7 +22,8 @@
   <link rel="icon" type="image/webp" href="assets/iconos/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="image" href="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea-mobile.webp" media="(max-width: 768px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp" media="(min-width: 769px)" fetchpriority="high">
   <link rel="preload" as="style" href="assets/css/styles.min.css">
   <link rel="stylesheet" href="assets/css/styles.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" media="print" onload="this.media='all'">
@@ -185,10 +186,10 @@
     <div class="flex items-center justify-between gap-4 min-h-20 py-2">
 
       <!-- LOGO -->
-      <a href="index.html" class="flex-shrink-0" aria-label="Ir al inicio de Medgón Passivhaus">
-        <img src="assets/imagenes/generales/medgon20a.webp?v=5"
+      <a href="/" class="flex-shrink-0" aria-label="Ir al inicio de Medgón Passivhaus">
+        <img src="assets/imagenes/generales/medgon20a.webp?v=6"
           alt="Medgón Passivhaus"
-          class="w-[210px] sm:w-[250px] xl:w-[280px] max-w-[calc(100vw-5.5rem)] h-auto object-contain mix-blend-multiply" width="1805" height="477" loading="lazy" decoding="async" />
+          class="w-[210px] sm:w-[250px] xl:w-[280px] max-w-[calc(100vw-5.5rem)] h-auto object-contain mix-blend-multiply" srcset="assets/imagenes/generales/medgon20a-mobile.webp?v=6 280w, assets/imagenes/generales/medgon20a.webp?v=6 400w" sizes="(max-width: 640px) 210px, (max-width: 1280px) 250px, 280px" width="400" height="106" loading="eager" decoding="async" />
       </a>
 
       <!-- NAVEGACIÓN DESKTOP (6 ELEMENTOS) -->
@@ -209,11 +210,11 @@
           <div id="submenu-viviendas" class="nav-dropdown-panel absolute left-0 top-full pt-1.5 w-64 opacity-0 translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto group-[.is-open]:opacity-100 group-[.is-open]:translate-y-0 group-[.is-open]:pointer-events-auto transition-[opacity,transform,visibility] duration-200 ease-out delay-75 group-hover:delay-0 z-50">
             <div class="nav-hover-bridge absolute -top-3.5 inset-x-0 h-3.5 pointer-events-auto" aria-hidden="true"></div>
             <div class="rounded-2xl bg-white border border-slate-100 shadow-xl p-2 ring-1 ring-black/5">
-              <a href="catalogo.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Todos los modelos (87 - 165 m²)</a>
-              <a href="viviendas-a-medida.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Viviendas a Medida (+200 m²)</a>
-              <a href="passivhaus.html" aria-current="page" class="block px-3.5 py-2 text-sm font-semibold text-[#23bd00] bg-[#FAF8F5] rounded-xl transition-colors">¿Qué es Passivhaus? (Guía clara)</a>
-              <a href="como-funciona.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Cómo funciona (Fases y plazos)</a>
-              <a href="como-funciona.html#precios" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Opciones de contrato y precios</a>
+              <a href="/catalogo" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Todos los modelos (87 - 165 m²)</a>
+              <a href="/viviendas-a-medida" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Viviendas a Medida (+200 m²)</a>
+              <a href="/passivhaus" aria-current="page" class="block px-3.5 py-2 text-sm font-semibold text-[#23bd00] bg-[#FAF8F5] rounded-xl transition-colors">¿Qué es Passivhaus? (Guía clara)</a>
+              <a href="/como-funciona" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Cómo funciona (Fases y plazos)</a>
+              <a href="/como-funciona#precios" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Opciones de contrato y precios</a>
             </div>
           </div>
         </div>
@@ -233,17 +234,17 @@
           <div id="submenu-soluciones" class="nav-dropdown-panel absolute left-0 top-full pt-1.5 w-64 opacity-0 translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto group-[.is-open]:opacity-100 group-[.is-open]:translate-y-0 group-[.is-open]:pointer-events-auto transition-[opacity,transform,visibility] duration-200 ease-out delay-75 group-hover:delay-0 z-50">
             <div class="nav-hover-bridge absolute -top-3.5 inset-x-0 h-3.5 pointer-events-auto" aria-hidden="true"></div>
             <div class="rounded-2xl bg-white border border-slate-100 shadow-xl p-2 ring-1 ring-black/5">
-              <a href="productos-fachadas.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Fachadas industrializadas 2D</a>
-              <a href="productos-cubiertas.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Cubiertas y estructuras de madera</a>
-              <a href="productos-derecho-vuelo.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Remontas / Derecho de vuelo</a>
-              <a href="productos-plurifamiliares.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Plurifamiliares en altura</a>
-              <a href="productos-terciario.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Edificios terciarios y dotacionales</a>
+              <a href="/productos-fachadas" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Fachadas industrializadas 2D</a>
+              <a href="/productos-cubiertas" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Cubiertas y estructuras de madera</a>
+              <a href="/productos-derecho-vuelo" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Remontas / Derecho de vuelo</a>
+              <a href="/productos-plurifamiliares" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Plurifamiliares en altura</a>
+              <a href="/productos-terciario" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Edificios terciarios y dotacionales</a>
             </div>
           </div>
         </div>
 
         <!-- 3. Proyectos -->
-        <a href="proyectos-destacados.html" class="whitespace-nowrap text-[15px] xl:text-base font-semibold text-[#16181B] hover:text-[#23bd00] transition-colors py-2 focus:outline-none focus-visible:text-[#23bd00]">
+        <a href="/proyectos-destacados" class="whitespace-nowrap text-[15px] xl:text-base font-semibold text-[#16181B] hover:text-[#23bd00] transition-colors py-2 focus:outline-none focus-visible:text-[#23bd00]">
           Proyectos
         </a>
 
@@ -264,29 +265,29 @@
             <div class="rounded-2xl bg-white border border-slate-100 shadow-xl p-2.5 ring-1 ring-black/5 space-y-2">
               <div role="group" aria-labelledby="nav-group-conoce">
                 <p id="nav-group-conoce" class="px-3.5 pt-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#23bd00]">Conoce Medgón</p>
-                <a href="sobre-nosotros.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Quiénes somos</a>
-                <a href="construccion-industrializada.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Cómo fabricamos</a>
-                <a href="nuestro-sistema.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Nuestro sistema constructivo</a>
-                <a href="oficina-tecnica.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Oficina técnica</a>
+                <a href="/sobre-nosotros" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Quiénes somos</a>
+                <a href="/construccion-industrializada" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Cómo fabricamos</a>
+                <a href="/nuestro-sistema" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Nuestro sistema constructivo</a>
+                <a href="/oficina-tecnica" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Oficina técnica</a>
               </div>
               <div class="border-t border-slate-100 pt-2" role="group" aria-labelledby="nav-group-mas">
                 <p id="nav-group-mas" class="px-3.5 pt-1 pb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Más sobre Medgón</p>
-                <a href="i-d.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Innovación e I+D</a>
-                <a href="rsc.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Responsabilidad Social Corporativa</a>
-                <a href="inversion.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Inversión y alianzas</a>
-                <a href="premios-y-reconocimientos.html" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Premios y reconocimientos</a>
+                <a href="/i-d" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Innovación e I+D</a>
+                <a href="/rsc" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Responsabilidad Social Corporativa</a>
+                <a href="/inversion" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Inversión y alianzas</a>
+                <a href="/premios-y-reconocimientos" class="block px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-[#FAF8F5] hover:text-[#23bd00] rounded-xl transition-colors">Premios y reconocimientos</a>
               </div>
             </div>
           </div>
         </div>
 
         <!-- 5. Blog -->
-        <a href="blog.html" class="whitespace-nowrap text-[15px] xl:text-base font-semibold text-[#16181B] hover:text-[#23bd00] transition-colors py-2 focus:outline-none focus-visible:text-[#23bd00]">
+        <a href="/blog" class="whitespace-nowrap text-[15px] xl:text-base font-semibold text-[#16181B] hover:text-[#23bd00] transition-colors py-2 focus:outline-none focus-visible:text-[#23bd00]">
           Blog
         </a>
 
         <!-- 6. Contacto -->
-        <a href="contacto.html" class="medgon-btn-forest whitespace-nowrap inline-flex items-center justify-center px-5 py-2.5 text-[15px] xl:text-base font-bold text-white bg-[#297040] hover:bg-[#23bd00] rounded-full shadow-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#23bd00] focus-visible:ring-offset-2">
+        <a href="/contacto" class="medgon-btn-forest whitespace-nowrap inline-flex items-center justify-center px-5 py-2.5 text-[15px] xl:text-base font-bold text-white bg-[#297040] hover:bg-[#23bd00] rounded-full shadow-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#23bd00] focus-visible:ring-offset-2">
           Contacto
         </a>
 
@@ -317,50 +318,50 @@
 
       <div class="space-y-0.5">
         <p class="mobile-nav-group-label px-2.5 pt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#23bd00]">Viviendas</p>
-        <a href="catalogo.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Todos los modelos (87 - 165 m²)</a>
-        <a href="viviendas-a-medida.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Viviendas a Medida (+200 m²)</a>
-        <a href="passivhaus.html" aria-current="page" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#23bd00] bg-white rounded-lg">¿Qué es Passivhaus?</a>
-        <a href="como-funciona.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Cómo funciona (Fases y plazos)</a>
-        <a href="como-funciona.html#precios" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Opciones de contrato y precios</a>
+        <a href="/catalogo" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Todos los modelos (87 - 165 m²)</a>
+        <a href="/viviendas-a-medida" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Viviendas a Medida (+200 m²)</a>
+        <a href="/passivhaus" aria-current="page" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#23bd00] bg-white rounded-lg">¿Qué es Passivhaus?</a>
+        <a href="/como-funciona" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Cómo funciona (Fases y plazos)</a>
+        <a href="/como-funciona#precios" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Opciones de contrato y precios</a>
       </div>
 
       <div class="space-y-0.5 pt-1.5 border-t border-slate-200/80">
         <p class="mobile-nav-group-label px-2.5 pt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#23bd00]">Soluciones constructivas</p>
-        <a href="productos-fachadas.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Fachadas industrializadas 2D</a>
-        <a href="productos-cubiertas.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Cubiertas y estructuras de madera</a>
-        <a href="productos-derecho-vuelo.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Remontas / Derecho de vuelo</a>
-        <a href="productos-plurifamiliares.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Plurifamiliares en altura</a>
-        <a href="productos-terciario.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Edificios terciarios y dotacionales</a>
+        <a href="/productos-fachadas" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Fachadas industrializadas 2D</a>
+        <a href="/productos-cubiertas" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Cubiertas y estructuras de madera</a>
+        <a href="/productos-derecho-vuelo" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Remontas / Derecho de vuelo</a>
+        <a href="/productos-plurifamiliares" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Plurifamiliares en altura</a>
+        <a href="/productos-terciario" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Edificios terciarios y dotacionales</a>
       </div>
 
       <div class="pt-1.5 border-t border-slate-200/80">
-        <a href="proyectos-destacados.html" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#16181B] hover:bg-white hover:text-[#23bd00] rounded-lg">Proyectos</a>
+        <a href="/proyectos-destacados" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#16181B] hover:bg-white hover:text-[#23bd00] rounded-lg">Proyectos</a>
       </div>
 
       <div class="space-y-1.5 pt-1.5 border-t border-slate-200/80">
         <div class="space-y-0.5">
           <p class="mobile-nav-group-label px-2.5 pt-0.5 text-[11px] font-bold uppercase tracking-wider text-[#23bd00]">Medgón · Conoce Medgón</p>
-          <a href="sobre-nosotros.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Quiénes somos</a>
-          <a href="construccion-industrializada.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Cómo fabricamos</a>
-          <a href="nuestro-sistema.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Nuestro sistema constructivo</a>
-          <a href="oficina-tecnica.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Oficina técnica</a>
+          <a href="/sobre-nosotros" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Quiénes somos</a>
+          <a href="/construccion-industrializada" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Cómo fabricamos</a>
+          <a href="/nuestro-sistema" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Nuestro sistema constructivo</a>
+          <a href="/oficina-tecnica" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Oficina técnica</a>
         </div>
         <div class="space-y-0.5">
           <p class="mobile-nav-group-label px-2.5 pt-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">Más sobre Medgón</p>
-          <a href="i-d.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Innovación e I+D</a>
-          <a href="rsc.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Responsabilidad Social Corporativa</a>
-          <a href="inversion.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Inversión y alianzas</a>
-          <a href="premios-y-reconocimientos.html" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Premios y reconocimientos</a>
+          <a href="/i-d" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Innovación e I+D</a>
+          <a href="/rsc" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Responsabilidad Social Corporativa</a>
+          <a href="/inversion" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Inversión y alianzas</a>
+          <a href="/premios-y-reconocimientos" class="block px-2.5 py-1.5 text-sm leading-tight font-medium text-[#16181B] hover:bg-white rounded-lg">Premios y reconocimientos</a>
         </div>
       </div>
 
       <div class="pt-1.5 border-t border-slate-200/80 space-y-0.5">
-        <a href="blog.html" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#16181B] hover:bg-white hover:text-[#23bd00] rounded-lg">Blog</a>
-        <a href="contacto.html" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#16181B] hover:bg-white hover:text-[#23bd00] rounded-lg">Contacto</a>
+        <a href="/blog" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#16181B] hover:bg-white hover:text-[#23bd00] rounded-lg">Blog</a>
+        <a href="/contacto" class="block px-2.5 py-1.5 text-sm leading-tight font-semibold text-[#16181B] hover:bg-white hover:text-[#23bd00] rounded-lg">Contacto</a>
       </div>
 
       <div class="pt-2 border-t border-slate-200">
-        <a href="contacto.html" class="mobile-nav-cta block w-full text-center px-4 py-2.5 text-sm leading-tight font-semibold text-white bg-[#23bd00] hover:bg-[#1ea300] rounded-xl shadow-sm transition-colors">
+        <a href="/contacto" class="mobile-nav-cta block w-full text-center px-4 py-2.5 text-sm leading-tight font-semibold text-white bg-[#23bd00] hover:bg-[#1ea300] rounded-xl shadow-sm transition-colors">
           Estudio de parcela gratuito
         </a>
       </div>
@@ -434,9 +435,9 @@
 
     <!-- Migas de pan SEO semánticas -->
     <nav aria-label="Ruta de navegación" class="text-sm font-medium text-[#4A5160] flex flex-wrap items-center gap-2">
-      <a href="index.html" class="hover:text-[#16181B] underline-offset-4 hover:underline">Inicio</a>
+      <a href="/" class="hover:text-[#16181B] underline-offset-4 hover:underline">Inicio</a>
       <span aria-hidden="true">/</span>
-      <a href="catalogo.html" class="hover:text-[#16181B] underline-offset-4 hover:underline">Catálogo</a>
+      <a href="/catalogo" class="hover:text-[#16181B] underline-offset-4 hover:underline">Catálogo</a>
       <span aria-hidden="true">/</span>
       <span class="text-[#16181B] font-semibold" aria-current="page">Qué es Passivhaus</span>
     </nav>
@@ -457,10 +458,10 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-4 pt-2">
-          <a href="catalogo.html" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-bold text-white bg-[#16181B] hover:bg-[#23bd00] rounded-xl transition-colors shadow-xs whitespace-nowrap">
+          <a href="/catalogo" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-bold text-white bg-[#16181B] hover:bg-[#23bd00] rounded-xl transition-colors shadow-xs whitespace-nowrap">
             Explorar modelos del catálogo →
           </a>
-          <a href="passivhaus.html#simulador-ahorro" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-bold text-[#16181B] bg-white hover:bg-[#f5ddb7]/50 border border-[#16181B]/15 rounded-xl transition-colors whitespace-nowrap">
+          <a href="/passivhaus#simulador-ahorro" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-bold text-[#16181B] bg-white hover:bg-[#f5ddb7]/50 border border-[#16181B]/15 rounded-xl transition-colors whitespace-nowrap">
             Simular el ahorro energético
           </a>
         </div>
@@ -472,7 +473,7 @@
           <div class="relative flex-1 min-h-[240px] sm:min-h-[280px] overflow-hidden bg-[#16181B]">
             <img src="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp"
               alt="Exterior de una vivienda unifamiliar industrializada Medgón"
-              class="absolute inset-0 block w-full h-full object-cover" width="1672" height="940" loading="eager" fetchpriority="high" decoding="async" />
+              class="absolute inset-0 block w-full h-full object-cover" srcset="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea-mobile.webp 800w, assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp 1600w" sizes="(max-width: 768px) 100vw, 1216px" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async" />
           </div>
           <figcaption class="bg-[#16181B] px-5 py-4 sm:px-6 sm:py-5 border-t border-white/10 text-white space-y-1.5">
             <span class="block text-xs font-bold tracking-wider uppercase text-[#d2f5d6]">Confort · Invierno y verano</span>
@@ -757,7 +758,7 @@
               En nuestra fábrica mecanizamos los elementos con precisión y controlamos las uniones. El montaje en parcela completa el sistema según las características del proyecto.
             </p>
           </div>
-          <a href="como-funciona.html" class="inline-flex items-center gap-2 text-sm font-bold text-[#23bd00] hover:text-white transition-colors pt-2">
+          <a href="/como-funciona" class="inline-flex items-center gap-2 text-sm font-bold text-[#23bd00] hover:text-white transition-colors pt-2">
             Ver fases y plazos paso a paso →
           </a>
         </div>
@@ -781,7 +782,7 @@
           </p>
         </div>
         <div class="lg:col-span-4 lg:text-right">
-          <a href="proyectos-destacados.html" class="inline-flex items-center gap-2 text-base font-bold text-[#285943] hover:text-[#23bd00] transition-colors">
+          <a href="/proyectos-destacados" class="inline-flex items-center gap-2 text-base font-bold text-[#285943] hover:text-[#23bd00] transition-colors">
             Ver proyectos reales realizados →
           </a>
         </div>
@@ -851,13 +852,13 @@
 
         <!-- Selector interactivo por tamaño del catálogo -->
         <div class="flex flex-wrap gap-2 p-1.5 bg-[#FAF8F5] border border-[#16181B]/10 rounded-2xl" role="group" aria-label="Seleccionar superficie de vivienda para simular ahorro">
-          <button type="button" data-sim-m2="87" data-sim-href="mg87.html" data-sim-name="MG87" class="sim-btn px-3.5 py-2 text-sm font-bold rounded-xl bg-[#16181B] text-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="true">87 m² (MG87)</button>
-          <button type="button" data-sim-m2="100" data-sim-href="mg100.html" data-sim-name="MG100" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">100 m²</button>
-          <button type="button" data-sim-m2="105" data-sim-href="mg105.html" data-sim-name="MG105" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">105 m²</button>
-          <button type="button" data-sim-m2="128" data-sim-href="mg128.html" data-sim-name="MG128" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">128 m²</button>
-          <button type="button" data-sim-m2="148" data-sim-href="mg148.html" data-sim-name="MG148" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">148 m²</button>
-          <button type="button" data-sim-m2="165" data-sim-href="mg165.html" data-sim-name="MG165" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">165 m²</button>
-          <button type="button" data-sim-m2="200" data-sim-href="viviendas-a-medida.html" data-sim-name="A Medida" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">200 m²</button>
+          <button type="button" data-sim-m2="87" data-sim-href="/mg87" data-sim-name="MG87" class="sim-btn px-3.5 py-2 text-sm font-bold rounded-xl bg-[#16181B] text-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="true">87 m² (MG87)</button>
+          <button type="button" data-sim-m2="100" data-sim-href="/mg100" data-sim-name="MG100" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">100 m²</button>
+          <button type="button" data-sim-m2="105" data-sim-href="/mg105" data-sim-name="MG105" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">105 m²</button>
+          <button type="button" data-sim-m2="128" data-sim-href="/mg128" data-sim-name="MG128" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">128 m²</button>
+          <button type="button" data-sim-m2="148" data-sim-href="/mg148" data-sim-name="MG148" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">148 m²</button>
+          <button type="button" data-sim-m2="165" data-sim-href="/mg165" data-sim-name="MG165" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">165 m²</button>
+          <button type="button" data-sim-m2="200" data-sim-href="/viviendas-a-medida" data-sim-name="A Medida" class="sim-btn px-3.5 py-2 text-sm font-semibold rounded-xl text-[#16181B] hover:bg-white transition-colors cursor-pointer whitespace-nowrap" aria-pressed="false">200 m²</button>
         </div>
       </div>
 
@@ -915,7 +916,7 @@
           <div class="text-sm font-bold uppercase tracking-wider text-[#16181B]">
             Comparativa de consumo hipotético anual (<span id="sim-m2-label-3">87 m²</span>)
           </div>
-          <a id="sim-model-link" href="mg87.html" class="text-sm font-bold text-[#285943] hover:text-[#23bd00] transition-colors">
+          <a id="sim-model-link" href="/mg87" class="text-sm font-bold text-[#285943] hover:text-[#23bd00] transition-colors">
             Ver modelo MG87 en catálogo →
           </a>
         </div>
@@ -1038,10 +1039,10 @@
         </p>
       </div>
       <div class="flex flex-wrap gap-3 shrink-0">
-        <a href="catalogo.html" class="px-6 py-4 text-sm font-extrabold text-white bg-[#23bd00] hover:bg-[#285943] rounded-xl transition-colors whitespace-nowrap">
+        <a href="/catalogo" class="px-6 py-4 text-sm font-extrabold text-white bg-[#23bd00] hover:bg-[#285943] rounded-xl transition-colors whitespace-nowrap">
           Ver catálogo de viviendas →
         </a>
-        <a href="contacto.html" class="px-6 py-4 text-sm font-extrabold text-[#16181B] bg-white hover:bg-[#f5ddb7] rounded-xl transition-colors whitespace-nowrap">
+        <a href="/contacto" class="px-6 py-4 text-sm font-extrabold text-[#16181B] bg-white hover:bg-[#f5ddb7] rounded-xl transition-colors whitespace-nowrap">
           Estudio gratuito de parcela
         </a>
       </div>
@@ -1057,7 +1058,7 @@
 
       <!-- Columna 1: Contacto Técnico Directo y Fábrica -->
       <div class="space-y-4">
-        <a href="index.html" class="inline-block" aria-label="Ir al inicio de Medgón Passivhaus">
+        <a href="/" class="inline-block" aria-label="Ir al inicio de Medgón Passivhaus">
           <img src="assets/imagenes/generales/logo_medgon.webp"
             alt="Medgón Passivhaus"
             class="w-[200px] max-w-full h-auto brightness-200 object-contain"
@@ -1100,12 +1101,12 @@
       <div>
         <h4 class="text-[0.95rem] font-bold uppercase tracking-wider text-slate-200 mb-4">Viviendas</h4>
         <ul class="space-y-2.5 text-sm">
-          <li><a href="catalogo.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Catálogo de modelos</a></li>
-          <li><a href="viviendas-a-medida.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Viviendas a Medida</a></li>
-          <li><a href="passivhaus.html" class="text-[#23bd00] font-semibold hover:text-white transition-colors">¿Qué es Passivhaus?</a></li>
-          <li><a href="como-funciona.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Cómo funciona el proceso</a></li>
-          <li><a href="como-funciona.html#precios" class="text-slate-200 hover:text-[#23bd00] transition-colors">Precios y opciones de contrato</a></li>
-          <li><a href="contacto.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Estudio de parcela gratuito</a></li>
+          <li><a href="/catalogo" class="text-slate-200 hover:text-[#23bd00] transition-colors">Catálogo de modelos</a></li>
+          <li><a href="/viviendas-a-medida" class="text-slate-200 hover:text-[#23bd00] transition-colors">Viviendas a Medida</a></li>
+          <li><a href="/passivhaus" class="text-[#23bd00] font-semibold hover:text-white transition-colors">¿Qué es Passivhaus?</a></li>
+          <li><a href="/como-funciona" class="text-slate-200 hover:text-[#23bd00] transition-colors">Cómo funciona el proceso</a></li>
+          <li><a href="/como-funciona#precios" class="text-slate-200 hover:text-[#23bd00] transition-colors">Precios y opciones de contrato</a></li>
+          <li><a href="/contacto" class="text-slate-200 hover:text-[#23bd00] transition-colors">Estudio de parcela gratuito</a></li>
         </ul>
       </div>
 
@@ -1113,12 +1114,12 @@
       <div>
         <h4 class="text-[0.95rem] font-bold uppercase tracking-wider text-slate-200 mb-4">Soluciones constructivas</h4>
         <ul class="space-y-2.5 text-sm">
-          <li><a href="productos-fachadas.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Fachadas industrializadas 2D</a></li>
-          <li><a href="productos-cubiertas.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Cubiertas y estructuras de madera</a></li>
-          <li><a href="productos-plurifamiliares.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Plurifamiliares en altura</a></li>
-          <li><a href="productos-derecho-vuelo.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Remontas / Derecho de vuelo</a></li>
-          <li><a href="productos-terciario.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Edificios terciarios y dotacionales</a></li>
-          <li><a href="proyectos-destacados.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Proyectos destacados</a></li>
+          <li><a href="/productos-fachadas" class="text-slate-200 hover:text-[#23bd00] transition-colors">Fachadas industrializadas 2D</a></li>
+          <li><a href="/productos-cubiertas" class="text-slate-200 hover:text-[#23bd00] transition-colors">Cubiertas y estructuras de madera</a></li>
+          <li><a href="/productos-plurifamiliares" class="text-slate-200 hover:text-[#23bd00] transition-colors">Plurifamiliares en altura</a></li>
+          <li><a href="/productos-derecho-vuelo" class="text-slate-200 hover:text-[#23bd00] transition-colors">Remontas / Derecho de vuelo</a></li>
+          <li><a href="/productos-terciario" class="text-slate-200 hover:text-[#23bd00] transition-colors">Edificios terciarios y dotacionales</a></li>
+          <li><a href="/proyectos-destacados" class="text-slate-200 hover:text-[#23bd00] transition-colors">Proyectos destacados</a></li>
         </ul>
       </div>
 
@@ -1126,15 +1127,15 @@
       <div>
         <h4 class="text-[0.95rem] font-bold uppercase tracking-wider text-slate-200 mb-4">Medgón</h4>
         <ul class="space-y-2.5 text-sm">
-          <li><a href="sobre-nosotros.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Quiénes somos</a></li>
-          <li><a href="construccion-industrializada.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Cómo fabricamos</a></li>
-          <li><a href="nuestro-sistema.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Nuestro sistema constructivo</a></li>
-          <li><a href="oficina-tecnica.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Oficina técnica</a></li>
-          <li><a href="i-d.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Innovación e I+D</a></li>
-          <li><a href="rsc.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Responsabilidad Social Corporativa</a></li>
-          <li><a href="inversion.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Inversión y alianzas</a></li>
-          <li><a href="premios-y-reconocimientos.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Premios y reconocimientos</a></li>
-          <li><a href="blog.html" class="text-slate-200 hover:text-[#23bd00] transition-colors">Blog</a></li>
+          <li><a href="/sobre-nosotros" class="text-slate-200 hover:text-[#23bd00] transition-colors">Quiénes somos</a></li>
+          <li><a href="/construccion-industrializada" class="text-slate-200 hover:text-[#23bd00] transition-colors">Cómo fabricamos</a></li>
+          <li><a href="/nuestro-sistema" class="text-slate-200 hover:text-[#23bd00] transition-colors">Nuestro sistema constructivo</a></li>
+          <li><a href="/oficina-tecnica" class="text-slate-200 hover:text-[#23bd00] transition-colors">Oficina técnica</a></li>
+          <li><a href="/i-d" class="text-slate-200 hover:text-[#23bd00] transition-colors">Innovación e I+D</a></li>
+          <li><a href="/rsc" class="text-slate-200 hover:text-[#23bd00] transition-colors">Responsabilidad Social Corporativa</a></li>
+          <li><a href="/inversion" class="text-slate-200 hover:text-[#23bd00] transition-colors">Inversión y alianzas</a></li>
+          <li><a href="/premios-y-reconocimientos" class="text-slate-200 hover:text-[#23bd00] transition-colors">Premios y reconocimientos</a></li>
+          <li><a href="/blog" class="text-slate-200 hover:text-[#23bd00] transition-colors">Blog</a></li>
         </ul>
       </div>
 
@@ -1143,9 +1144,9 @@
     <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
       <p>© 2026 Medgón Contratas y Servicios, S.L. (Marca comercial: Medgón · Especialistas en construcción industrializada Passivhaus). Todos los derechos reservados. Fabricado en España.</p>
       <div class="flex gap-6">
-        <a href="aviso-legal.html" class="text-slate-300 hover:text-white transition-colors">Aviso legal</a>
-        <a href="index.html" class="text-slate-300 hover:text-white transition-colors">Política de privacidad</a>
-        <a href="index.html" class="text-slate-300 hover:text-white transition-colors">Cookies</a>
+        <a href="/aviso-legal" class="text-slate-300 hover:text-white transition-colors">Aviso legal</a>
+        <a href="/politica-privacidad" class="text-slate-300 hover:text-white transition-colors">Política de privacidad</a>
+        <a href="/politica-de-cookies" class="text-slate-300 hover:text-white transition-colors">Cookies</a>
       </div>
     </div>
   </div>
@@ -1216,7 +1217,7 @@
         btn.setAttribute('aria-pressed', 'true');
 
         var m2 = parseInt(btn.getAttribute('data-sim-m2'), 10) || 87;
-        var href = btn.getAttribute('data-sim-href') || 'catalogo.html';
+        var href = btn.getAttribute('data-sim-href') || '/catalogo';
         var name = btn.getAttribute('data-sim-name') || 'MG87';
         updateSim(m2, href, name);
       });

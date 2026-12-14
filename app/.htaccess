@@ -1,47 +1,20 @@
 # ==============================================================================
-# MEDGÓN PASSIVHAUS - CONFIGURACIÓN APACHE PARA SUBDIRECTORIO /app/
+# MEDGÓN - REDIRECCIONES 301 DESDE /app/*.html HACIA URLS CANÓNICAS LIMPIAS
 # ==============================================================================
-# Esta regla aísla la aplicación estática de las reglas de reescritura de WordPress
-
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /app/
 
-  # Redirigir PDF antiguo de MG128 directamente antes de comprobar archivos
-  RewriteCond %{THE_REQUEST} COMERCIAL-MG128_V2_Cubierta(%20|\s+)plana\.pdf [NC]
-  RewriteRule ^ https://medgon.com [R=301,L]
+  # Excluir recursos estáticos (/app/assets/, /app/js/, /app/css/) y no afectar reescrituras internas (%{THE_REQUEST})
+  RewriteCond %{REQUEST_URI} !^/app/(assets|js|css)/ [NC]
+  RewriteCond %{THE_REQUEST} \s/+app/?(?:\?[^\s]*)?\s [NC]
+  RewriteRule ^ https://www.medgon.com/ [R=301,L]
 
-  # Si el archivo o carpeta solicitado existe físicamente, servirlo directamente
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
-  RewriteRule ^ - [L]
+  RewriteCond %{REQUEST_URI} !^/app/(assets|js|css)/ [NC]
+  RewriteCond %{THE_REQUEST} \s/+(?:app/)?index\.html(?:\?[^\s]*)?\s [NC]
+  RewriteRule ^ https://www.medgon.com/ [R=301,L]
 
-  # Soporte para URLs limpias (ej. /app/blog -> /app/blog.html)
-  RewriteCond %{REQUEST_FILENAME}.html -f
-  RewriteRule ^([^/]+)/?$ $1.html [L]
+  RewriteCond %{REQUEST_URI} !^/app/(assets|js|css)/ [NC]
+  RewriteCond %{THE_REQUEST} \s/+(?:app/)?([^?\s/]+)\.html(?:\?[^\s]*)?\s [NC]
+  RewriteRule ^ https://www.medgon.com/%1 [R=301,L]
 </IfModule>
-
-# Tipos MIME estándar y caché estática
-<IfModule mod_mime.c>
-  AddType text/css .css
-  AddType application/javascript .js
-  AddType image/webp .webp
-  AddType image/svg+xml .svg
-  AddType application/xml .xml
-</IfModule>
-
-<IfModule mod_expires.c>
-  ExpiresActive On
-  ExpiresByType text/css "access plus 1 year"
-  ExpiresByType application/javascript "access plus 1 year"
-  ExpiresByType image/webp "access plus 1 year"
-  ExpiresByType image/svg+xml "access plus 1 year"
-  ExpiresByType image/x-icon "access plus 1 year"
-</IfModule>
-
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/xml image/svg+xml
-</IfModule>
-
-# Prevención de indexación de directorios
-Options -Indexes

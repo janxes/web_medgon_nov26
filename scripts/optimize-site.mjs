@@ -337,7 +337,8 @@ function getPageSeo(filename, existingLdList) {
         'Fabricante líder en España de viviendas Passivhaus industrializadas en Carrión de los Condes (Palencia). Modelos cerrados de 87 a 165 m² y a medida.',
       canonical: `${SITE_URL}/`,
       ogImage: ogDefault,
-      heroPreload: 'assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp',
+      heroPreload: 'assets/imagenes/generales/SA-POBLA-Landing.webp',
+      heroPreloadMobile: 'assets/imagenes/generales/SA-POBLA-Landing-mobile.webp',
       inSitemap: true,
       priority: '1.0',
       changefreq: 'weekly',
@@ -348,6 +349,28 @@ function getPageSeo(filename, existingLdList) {
       description:
         'Información legal e identificativa de Medgón Contratas y Servicios, S.L. (marca comercial Medgón, anteriormente Medgón Passivhaus), Carrión de los Condes (Palencia).',
       canonical: `${SITE_URL}/aviso-legal`,
+      ogImage: ogDefault,
+      inSitemap: true,
+      priority: '0.3',
+      changefreq: 'yearly',
+      ldBlocks: [HOME_BUSINESS_LD],
+    },
+    'politica-privacidad.html': {
+      title: 'Política de Privacidad · Medgón (Medgón Contratas y Servicios, S.L.)',
+      description:
+        'Política de privacidad y protección de datos personales (RGPD y LOPDGDD) de Medgón Contratas y Servicios, S.L. (marca comercial Medgón), Carrión de los Condes (Palencia).',
+      canonical: `${SITE_URL}/politica-privacidad`,
+      ogImage: ogDefault,
+      inSitemap: true,
+      priority: '0.3',
+      changefreq: 'yearly',
+      ldBlocks: [HOME_BUSINESS_LD],
+    },
+    'politica-de-cookies.html': {
+      title: 'Política de Cookies · Medgón (Medgón Contratas y Servicios, S.L.)',
+      description:
+        'Información sobre el uso de cookies, tipología y configuración en el sitio web oficial de Medgón Contratas y Servicios, S.L. (marca comercial Medgón).',
+      canonical: `${SITE_URL}/politica-de-cookies`,
       ogImage: ogDefault,
       inSitemap: true,
       priority: '0.3',
@@ -372,6 +395,7 @@ function getPageSeo(filename, existingLdList) {
       canonical: `${SITE_URL}/passivhaus`,
       ogImage: ogDefault,
       heroPreload: 'assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp',
+      heroPreloadMobile: 'assets/imagenes/generales/Frontal_HeroCasa_Mediterranea-mobile.webp',
       inSitemap: true,
       priority: '0.9',
       changefreq: 'monthly',
@@ -733,6 +757,7 @@ function getPageSeo(filename, existingLdList) {
       canonical: `${SITE_URL}/productos-unifamiliares`,
       ogImage: ogDefault,
       heroPreload: 'assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp',
+      heroPreloadMobile: 'assets/imagenes/generales/Frontal_HeroCasa_Mediterranea-mobile.webp',
       inSitemap: true,
       priority: '0.8',
       changefreq: 'monthly',
@@ -824,7 +849,6 @@ function inferImageDimensions(src, attrs) {
       return { w: 180, h: 78 };
     }
     if (cleanSrc === 'assets/imagenes/generales/medgon20a.webp') {
-      if (/w-\[300px\]|width=["']300["']/i.test(attrs)) return { w: 300, h: 101 };
       return { w: sz.w, h: sz.h };
     }
     return { w: sz.w, h: sz.h };
@@ -862,22 +886,31 @@ function optimizeImgTags(bodyHtml, filename) {
     'oficina-tecnica.html',
   ]);
 
-  return bodyHtml.replace(/<img\b([^>]*)>/gi, (fullMatch, rawAttrs) => {
+  let updatedBody = bodyHtml.replace(
+    /<source\s+media=["']\(max-width:\s*768px\)["']\s+srcset=["']assets\/imagenes\/generales\/SA-POBLA-Landing(?:-mobile)?\.webp["'][^>]*>/gi,
+    '<source media="(max-width: 768px)" srcset="assets/imagenes/generales/SA-POBLA-Landing-mobile.webp" width="800" height="447">'
+  );
+
+  return updatedBody.replace(/<img\b([^>]*)>/gi, (fullMatch, rawAttrs) => {
     let attrs = rawAttrs;
     const isSelfClosing = /\/\s*$/.test(attrs);
     if (isSelfClosing) attrs = attrs.replace(/\/\s*$/, '').trim();
 
     attrs = attrs.replace(
-      /src=(["'])assets\/imagenes\/generales\/hero\.webp\1/gi,
-      'src="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp"'
+      /(?:^|\s)src=(["'])assets\/imagenes\/generales\/hero\.webp\1/gi,
+      ' src="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp"'
     );
 
-    const srcMatch = attrs.match(/\bsrc=(["'])([^"']*)\1/i);
+    const srcMatch = attrs.match(/(?:^|\s)src=(["'])([^"']*)\1/i);
     const src = srcMatch ? srcMatch[2] : '';
+    const cleanSrc = src.split('?')[0];
     const idMatch = attrs.match(/\bid=(["'])([^"']*)\1/i);
     const idVal = idMatch ? idMatch[2] : '';
-    const isLogo = src.includes('logo_medgon.webp') || src.includes('medgon20a.webp');
-    const isHeaderLogo = isLogo && (/\bh-10\b/.test(attrs) || /\bw-\[300px\]/.test(attrs)) && !/\bw-\[200px\]/.test(attrs);
+    const isLogo = cleanSrc.includes('logo_medgon.webp') || cleanSrc.includes('medgon20a.webp');
+    const isHeaderLogo =
+      isLogo &&
+      !/\bw-\[200px\]/.test(attrs) &&
+      (/\bh-10\b/.test(attrs) || /\bw-\[210px\]/.test(attrs) || /\bw-\[300px\]/.test(attrs) || cleanSrc.includes('medgon20a.webp'));
     const isHeroCandidate =
       !isLogo &&
       !primaryHeroAssigned &&
@@ -893,6 +926,30 @@ function optimizeImgTags(bodyHtml, filename) {
       .replace(/\s+\bheight=(["']?)\d+\1/gi, '')
       .trim();
 
+    if (cleanSrc === 'assets/imagenes/generales/medgon20a.webp') {
+      attrs = attrs
+        .replace(/\s+\bsrcset=(["'])[^"']*\1/gi, '')
+        .replace(/\s+\bsizes=(["'])[^"']*\1/gi, '')
+        .replace(/(?:^|\s)src=(["'])[^"']*\1/i, ' src="assets/imagenes/generales/medgon20a.webp?v=6"')
+        .trim();
+      attrs +=
+        ' srcset="assets/imagenes/generales/medgon20a-mobile.webp?v=6 280w, assets/imagenes/generales/medgon20a.webp?v=6 400w" sizes="(max-width: 640px) 210px, (max-width: 1280px) 250px, 280px"';
+    } else if (cleanSrc === 'assets/imagenes/generales/SA-POBLA-Landing.webp') {
+      attrs = attrs
+        .replace(/\s+\bsrcset=(["'])[^"']*\1/gi, '')
+        .replace(/\s+\bsizes=(["'])[^"']*\1/gi, '')
+        .trim();
+      attrs +=
+        ' srcset="assets/imagenes/generales/SA-POBLA-Landing-mobile.webp 800w, assets/imagenes/generales/SA-POBLA-Landing.webp 1600w" sizes="(max-width: 768px) 100vw, 1216px"';
+    } else if (cleanSrc === 'assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp' && idVal !== 'post-featured-image') {
+      attrs = attrs
+        .replace(/\s+\bsrcset=(["'])[^"']*\1/gi, '')
+        .replace(/\s+\bsizes=(["'])[^"']*\1/gi, '')
+        .trim();
+      attrs +=
+        ' srcset="assets/imagenes/generales/Frontal_HeroCasa_Mediterranea-mobile.webp 800w, assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp 1600w" sizes="(max-width: 768px) 100vw, 1216px"';
+    }
+
     const dim = inferImageDimensions(src, attrs);
     const extraAttrs = [`width="${dim.w}"`, `height="${dim.h}"`];
 
@@ -902,6 +959,7 @@ function optimizeImgTags(bodyHtml, filename) {
       extraAttrs.push('fetchpriority="high"');
       extraAttrs.push('decoding="async"');
     } else if (isHeaderLogo) {
+      extraAttrs.push('loading="eager"');
       extraAttrs.push('decoding="async"');
     } else {
       extraAttrs.push('loading="lazy"');
@@ -911,6 +969,89 @@ function optimizeImgTags(bodyHtml, filename) {
     const closing = isSelfClosing ? ' />' : '>';
     return `<img ${attrs} ${extraAttrs.join(' ')}${closing}`;
   });
+}
+
+function normalizeInternalUrl(rawUrl) {
+  if (!rawUrl) return rawUrl;
+  const trimmed = rawUrl.trim();
+  if (
+    trimmed.startsWith('#') ||
+    trimmed.startsWith('mailto:') ||
+    trimmed.startsWith('tel:') ||
+    trimmed.startsWith('javascript:') ||
+    trimmed.startsWith('data:') ||
+    /^https?:\/\//i.test(trimmed) ||
+    trimmed.startsWith('//')
+  ) {
+    return rawUrl;
+  }
+
+  const match = trimmed.match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);
+  if (!match) return rawUrl;
+  let pathPart = match[1] || '';
+  const queryPart = match[2] || '';
+  const hashPart = match[3] || '';
+
+  if (/^(?:\/app\/|app\/|\/)?(?:assets|js|css)\//i.test(pathPart)) {
+    return rawUrl;
+  }
+
+  pathPart = pathPart.replace(/^\.\//, '').replace(/^\/?app\//i, '/');
+
+  if (/^\/?post(?:\.html)?$/i.test(pathPart) && queryPart) {
+    const sp = new URLSearchParams(queryPart.slice(1));
+    const slug = sp.get('slug');
+    if (slug && sp.size === 1) {
+      return `/${encodeURIComponent(slug)}/${hashPart}`;
+    }
+  }
+
+  if (/\.html$/i.test(pathPart)) {
+    pathPart = pathPart.replace(/\.html$/i, '');
+  }
+
+  if (pathPart === '' || pathPart === '/' || pathPart === '/index' || pathPart === 'index') {
+    return `/${queryPart}${hashPart}`;
+  }
+
+  if (!pathPart.startsWith('/')) {
+    pathPart = `/${pathPart}`;
+  }
+
+  return `${pathPart}${queryPart}${hashPart}`;
+}
+
+function cleanInternalLinks(bodyHtml) {
+  return bodyHtml.replace(
+    /\b(href|data-sim-href)=(["'])([^"']+)\2/gi,
+    (fullMatch, attrName, quote, val) => {
+      if (val.includes("'") || val.includes('"') || val.includes('+')) return fullMatch;
+      const nextVal = normalizeInternalUrl(val);
+      return `${attrName}=${quote}${nextVal}${quote}`;
+    }
+  );
+}
+
+function normalizeFooterLegalBar(bodyHtml) {
+  let out = bodyHtml.replace(
+    /©\s*2026\s+Medg[oó]n Passivhaus S\.L\.[^<]*/gi,
+    '© 2026 Medgón Contratas y Servicios, S.L. (Marca comercial: Medgón · Especialistas en construcción industrializada Passivhaus). Todos los derechos reservados. Fabricado en España.'
+  );
+  out = out.replace(
+    /<a\b([^>]*?)>(\s*(?:Aviso legal|Pol[ií]tica de privacidad|Privacidad|Cookies)\s*)<\/a>/gi,
+    (fullMatch, attrs, label) => {
+      const cleanLabel = label.trim();
+      let targetHref = '/aviso-legal';
+      if (/^(?:Pol[ií]tica de )?privacidad$/i.test(cleanLabel)) {
+        targetHref = '/politica-privacidad';
+      } else if (/^Cookies$/i.test(cleanLabel)) {
+        targetHref = '/politica-de-cookies';
+      }
+      const nextAttrs = attrs.replace(/\bhref=(["'])[^"']*\1/i, `href="${targetHref}"`);
+      return `<a${nextAttrs}>${label}</a>`;
+    }
+  );
+  return out;
 }
 
 function optimizeHtmlFile(filePath, filename) {
@@ -928,9 +1069,11 @@ function optimizeHtmlFile(filePath, filename) {
   const ogDescIdAttr = isPostPage ? ' id="og-page-desc"' : '';
   const ogType = isPostPage ? 'article' : 'website';
 
-  const heroPreloadTag = seo.heroPreload
-    ? `\n  <link rel="preload" as="image" href="${seo.heroPreload}" fetchpriority="high">`
-    : '';
+  const heroPreloadTag = seo.heroPreloadMobile
+    ? `\n  <link rel="preload" as="image" href="${seo.heroPreloadMobile}" media="(max-width: 768px)" fetchpriority="high">\n  <link rel="preload" as="image" href="${seo.heroPreload}" media="(min-width: 769px)" fetchpriority="high">`
+    : seo.heroPreload
+      ? `\n  <link rel="preload" as="image" href="${seo.heroPreload}" fetchpriority="high">`
+      : '';
 
   const blogPreconnectTags =
     filename === 'index.html' || filename === 'blog.html' || filename === 'post.html'
@@ -999,6 +1142,8 @@ ${ldScripts}
     }
 
     bodyPart = optimizeImgTags(bodyPart, filename);
+    bodyPart = cleanInternalLinks(bodyPart);
+    bodyPart = normalizeFooterLegalBar(bodyPart);
     html = headPart + bodyPart;
   }
 

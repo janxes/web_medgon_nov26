@@ -1,9 +1,26 @@
 # ==============================================================================
-# MEDGÓN - REGLAS DE ENRUTAMIENTO ANTES DE WORDPRESS
+# MEDGÓN - REGLAS DE ENRUTAMIENTO Y REDIRECCIONES 301 ANTES DE WORDPRESS
 # ==============================================================================
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # 0. Redirecciones permanentes 301 para peticiones directas del navegador a /app/ o *.html
+  # Conserva parámetros query (?utm_source=...) y no afecta a estáticos (/app/assets/, /app/js/, /app/css/) ni reescrituras internas
+  RewriteCond %{REQUEST_URI} !^/app/(assets|js|css)/ [NC]
+  RewriteCond %{REQUEST_URI} !^/(wp-admin|wp-content|wp-includes|wp-json)(/|$) [NC]
+  RewriteCond %{THE_REQUEST} \s/+app/?(?:\?[^\s]*)?\s [NC]
+  RewriteRule ^ https://www.medgon.com/ [R=301,L]
+
+  RewriteCond %{REQUEST_URI} !^/app/(assets|js|css)/ [NC]
+  RewriteCond %{REQUEST_URI} !^/(wp-admin|wp-content|wp-includes|wp-json)(/|$) [NC]
+  RewriteCond %{THE_REQUEST} \s/+(?:app/)?index\.html(?:\?[^\s]*)?\s [NC]
+  RewriteRule ^ https://www.medgon.com/ [R=301,L]
+
+  RewriteCond %{REQUEST_URI} !^/app/(assets|js|css)/ [NC]
+  RewriteCond %{REQUEST_URI} !^/(wp-admin|wp-content|wp-includes|wp-json)(/|$) [NC]
+  RewriteCond %{THE_REQUEST} \s/+(?:app/)?([^?\s/]+)\.html(?:\?[^\s]*)?\s [NC]
+  RewriteRule ^ https://www.medgon.com/%1 [R=301,L]
 
   # 1. Portada y páginas fijas existentes en /app/
   RewriteCond %{REQUEST_URI} !^/(app|wp-admin|wp-content|wp-includes|wp-json)(/|$) [NC]

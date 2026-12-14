@@ -31,7 +31,7 @@ window.MEDGON_CONFIG = {
       "popular": false,
       "tagline": "Compacta, eficiente y cálida con distribución diáfana optimizada",
       "style": "Rústico Castellano Cálido",
-      "slug": "mg87.html",
+      "slug": "/mg87",
       "thumbUrl": "assets/imagenes/mg87/castilian_wheat_house.webp",
       "planoDistribucion": "assets/imagenes/mg87/Mg_87_plano.webp",
       "planoCotas": "assets/imagenes/mg87/Mg_87_plano-2.webp",
@@ -101,7 +101,7 @@ window.MEDGON_CONFIG = {
       "popular": false,
       "tagline": "El equilibrio perfecto entre superficie habitable y eficiencia térmica",
       "style": "Arquitectura Nórdica Minimalista",
-      "slug": "mg100.html",
+      "slug": "/mg100",
       "thumbUrl": "assets/imagenes/mg100/MG_100_Exterior.webp",
       "planoDistribucion": "assets/imagenes/mg100/MG_100_Plano.webp",
       "planoCotas": "assets/imagenes/mg100/COMERCIAL-MG100-V2-Inclinada-30-cotas.webp",
@@ -171,7 +171,7 @@ window.MEDGON_CONFIG = {
       "popular": false,
       "tagline": "Espacios fluidos orientados a captar la radiación solar pasiva",
       "style": "Espacios Fluidos & Radiación Invernal",
-      "slug": "mg105.html",
+      "slug": "/mg105",
       "thumbUrl": "assets/imagenes/mg105/industrial_luminous_house_exterior.webp",
       "planoDistribucion": "assets/imagenes/mg105/MG105 plano.webp",
       "planoCotas": "assets/imagenes/mg105/MG_105.webp",
@@ -241,7 +241,7 @@ window.MEDGON_CONFIG = {
       "popular": true,
       "tagline": "El modelo de referencia más demandado: equilibrio y bioconfort",
       "style": "Modelo de Referencia Medgón",
-      "slug": "mg128.html",
+      "slug": "/mg128",
       "thumbUrl": "assets/imagenes/mg128/boho_autumn_exterior.webp",
       "planoDistribucion": "assets/imagenes/mg128/plano MG128.webp",
       "planoCotas": "assets/imagenes/mg128/COMERCIAL-MG128_V2_Cubierta plana.webp",
@@ -316,7 +316,7 @@ window.MEDGON_CONFIG = {
       "popular": false,
       "tagline": "Gran formato en L con suite principal independiente en planta baja",
       "style": "Gran Formato en L",
-      "slug": "mg148.html",
+      "slug": "/mg148",
       "thumbUrl": "assets/imagenes/mg148/l_shaped_farmhouse_golden_hour.webp",
       "planoDistribucion": "assets/imagenes/mg148/Plano MG148.webp",
       "planoCotas": "assets/imagenes/mg148/COMERCIAL - MG 148 - V1 - Cubierta inclinada.webp",
@@ -386,7 +386,7 @@ window.MEDGON_CONFIG = {
       "popular": false,
       "tagline": "Alta gama contemporánea con porches bioclimáticos integrados",
       "style": "Alta Gama Contemporánea",
-      "slug": "mg165.html",
+      "slug": "/mg165",
       "thumbUrl": "assets/imagenes/mg165/coastal_l_shaped_home.webp",
       "planoDistribucion": "assets/imagenes/mg165/coastal_l_shaped_home.webp",
       "planoCotas": "assets/imagenes/mg165/segovia_sunset_countryside.webp",
@@ -450,7 +450,7 @@ window.MEDGON_CONFIG = {
       "date": "15 de Mayo, 2026",
       "snippet": "Desglose transparente de costes por m²: qué incluye la fase técnica de fábrica frente a la obra tradicional y por qué amortizas la inversión en 7 años.",
       "thumbUrl": "assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp",
-      "slug": "blog.html#coste-passivhaus"
+      "slug": "/blog#coste-passivhaus"
     },
     {
       "id": "vmc-doble-flujo",
@@ -460,7 +460,7 @@ window.MEDGON_CONFIG = {
       "date": "28 de Abril, 2026",
       "snippet": "La ventilación mecánica controlada renueva el aire cada 2 horas, reteniendo polen y ácaros con filtros F7 y manteniendo CO2 por debajo de 800 ppm.",
       "thumbUrl": "assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp",
-      "slug": "blog.html#vmc-doble-flujo"
+      "slug": "/blog#vmc-doble-flujo"
     },
     {
       "id": "comprar-parcela",
@@ -470,7 +470,7 @@ window.MEDGON_CONFIG = {
       "date": "10 de Abril, 2026",
       "snippet": "Cómo evaluar la orientación solar, la pendiente topográfica y los accesos para camión góndola antes de firmar las arras del terreno.",
       "thumbUrl": "assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp",
-      "slug": "blog.html#comprar-parcela"
+      "slug": "/blog#comprar-parcela"
     },
     {
       "id": "normativa-epbd-2030",
@@ -480,13 +480,13 @@ window.MEDGON_CONFIG = {
       "date": "22 de Marzo, 2026",
       "snippet": "La normativa europea prohibirá emisiones directas en obra nueva. La madera técnica ya supera con holgura los estándares de ciclo de vida ZEB.",
       "thumbUrl": "assets/imagenes/generales/Frontal_HeroCasa_Mediterranea.webp",
-      "slug": "blog.html#normativa-epbd-2030"
+      "slug": "/blog#normativa-epbd-2030"
     }
   ],
   "viviendasMedida": {
     "title": "Viviendas Modulares a Medida (+200 m²)",
     "architectStudio": "Marcos Martínez Parga Estudio",
-    "slug": "viviendas-a-medida.html",
+    "slug": "/viviendas-a-medida",
     "minSurface": "200 m²",
     "concept": "Viviendas de autor de diseño libre a partir de 200 m² basadas en la filosofía del sistema industrializado MÓDULO.",
     "modules": [
